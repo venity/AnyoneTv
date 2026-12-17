@@ -1,7 +1,7 @@
 {
-  "id": "com.onetv.player.service",
+  "id": "com.anyonetv.player.service",
   "description": "OneTV háttérszolgáltatás (API, DRM licenc és média proxy)",
   "services": [
-    { "name": "com.onetv.player.service", "description": "OneTV háttérszolgáltatás" }
+    { "name": "com.anyonetv.player.service", "description": "Anyone TV background service" }
   ]
 }

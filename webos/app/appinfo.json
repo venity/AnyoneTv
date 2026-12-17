@@ -1,7 +1,7 @@
 {
-  "id": "com.onetv.player",
+  "id": "com.anyonetv.player",
   "version": "0.1.0",
-  "vendor": "F\u00fcggetlen fejleszt\u00e9s",
+  "vendor": "Independent developer",
   "type": "web",
   "main": "index.html",
   "title": "Anyone TV",

@@ -125,3 +125,7 @@ It only works with your own valid subscription, does not circumvent DRM and does
 content. Using it may get your One TV account restricted. Use at your own risk. See [DISCLAIMER.md](DISCLAIMER.md).
 
 The communication with the service is based on the open-source [VanTV Kodi addon](https://github.com/movieshark/VanTV).
+
+## License
+
+[MIT](LICENSE). Shaka Player (`webos/app/lib`) is under the Apache License 2.0.

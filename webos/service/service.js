@@ -7,7 +7,7 @@ var path = require('path');
 var core = require('./core.cjs');
 
 var PORT = 47800;
-var service = new Service('com.onetv.player.service');
+var service = new Service('com.anyonetv.player.service');
 var config = {};
 try { config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')); } catch (e) {}
 
@@ -15,7 +15,7 @@ function log(m) { console.log('[onetv] ' + m); }
 
 // The state (credentials, tokens, device ID) is kept in a persistent, writable place: the service folder first.
 // (/tmp is cleared on reboot, it is only the last resort.)
-var STATE_PATHS = [path.join(__dirname, 'state.json'), '/tmp/com.onetv.player.state.json'];
+var STATE_PATHS = [path.join(__dirname, 'state.json'), '/tmp/com.anyonetv.player.state.json'];
 function loadState() {
   for (var i = 0; i < STATE_PATHS.length; i++) {
     try { return JSON.parse(fs.readFileSync(STATE_PATHS[i], 'utf8')); } catch (e) {}

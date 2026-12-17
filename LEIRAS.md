@@ -126,3 +126,7 @@ nem továbbít. A használat a OneTV-fiók korlátozásához vezethet. Mindenki 
 Részletek: [DISCLAIMER.md](DISCLAIMER.md).
 
 A szolgáltatással való kommunikáció a nyílt forráskódú [VanTV Kodi-kiegészítő](https://github.com/movieshark/VanTV) alapján készült.
+
+## Licenc
+
+[MIT](LICENSE). A Shaka Player (`webos/app/lib`) Apache 2.0 licenc alatt áll.

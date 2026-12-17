@@ -1,11 +1,11 @@
 /* Anyone TV – webOS app.
  * Screens: login → profile picker → channel list (All / Favourites) → playback with a control overlay.
- * On the TV the background service (com.onetv.player.service) runs a local HTTP server on port 47800;
+ * On the TV the background service (com.anyonetv.player.service) runs a local HTTP server on port 47800;
  * in a PC browser dev/server.mjs provides the same API on its own address. */
 'use strict';
 applyI18n(); // i18n.js
 
-var SERVICE_ID = 'com.onetv.player.service';
+var SERVICE_ID = 'com.anyonetv.player.service';
 var SERVICE_PORT = 47800;
 var IS_TV = typeof window.PalmServiceBridge !== 'undefined';
 var BASE = IS_TV ? 'http://127.0.0.1:' + SERVICE_PORT : location.origin;

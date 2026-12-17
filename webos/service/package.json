@@ -1,5 +1,5 @@
 {
-  "name": "com.onetv.player.service",
+  "name": "com.anyonetv.player.service",
   "version": "0.1.0",
   "main": "service.js"
 }

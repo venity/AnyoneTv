@@ -1,0 +1,13 @@
+{
+  "id": "com.onetv.player",
+  "version": "0.1.0",
+  "vendor": "F\u00fcggetlen fejleszt\u00e9s",
+  "type": "web",
+  "main": "index.html",
+  "title": "Anyone TV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#4a545e",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

@@ -17,8 +17,8 @@ any of its affiliates, LG Electronics, Nagra/Kudelski or any broadcaster.
 
 ## Source code
 
-No code was taken from the official One TV website or apps. The communication with the service was written
-independently, based on the open-source VanTV Kodi addon (github.com/movieshark/VanTV).
+No code was taken from the official One TV website or apps, nor from any other project. The communication with
+the service follows how the VanTV Kodi addon (github.com/movieshark/VanTV) works, implemented with our own code.
 This is an educational hobby project, not a finished product; bugs may occur.
 
 ## Trademarks

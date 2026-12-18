@@ -125,7 +125,7 @@ nem áll kapcsolatban. Csak saját, érvényes előfizetéssel működik, nem ke
 nem továbbít. A használat a OneTV-fiók korlátozásához vezethet. Mindenki a saját felelősségére használja.
 Részletek: [DISCLAIMER.md](DISCLAIMER.md).
 
-A szolgáltatással való kommunikáció a nyílt forráskódú [VanTV Kodi-kiegészítő](https://github.com/movieshark/VanTV) alapján készült.
+A szolgáltatással való kommunikáció a [VanTV Kodi-kiegészítő](https://github.com/movieshark/VanTV) működése alapján, saját kóddal készült.
 
 ## Licenc
 

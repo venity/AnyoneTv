@@ -124,7 +124,7 @@ Unofficial, non-commercial hobby project, not affiliated with One Magyarország 
 It only works with your own valid subscription, does not circumvent DRM and does not record or redistribute
 content. Using it may get your One TV account restricted. Use at your own risk. See [DISCLAIMER.md](DISCLAIMER.md).
 
-The communication with the service is based on the open-source [VanTV Kodi addon](https://github.com/movieshark/VanTV).
+The communication with the service follows how the [VanTV Kodi addon](https://github.com/movieshark/VanTV) works, implemented with our own code.
 
 ## License
 

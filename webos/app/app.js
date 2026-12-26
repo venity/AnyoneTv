@@ -1486,8 +1486,10 @@ function fixSel() {
 
 function renderDetail() {
   var v = view();
-  var ch = sel >= 0 ? channels[v[sel]] : null;
+  // on the tab row the playing channel's details stay, like its mini video
+  var ch = sel >= 0 ? channels[v[sel]] : (cur >= 0 && v.indexOf(cur) >= 0 ? channels[cur] : null);
   if (!ch) { show('detail', false); return; }
+  document.querySelector('#detail .d-hint').style.visibility = sel < 0 ? 'hidden' : '';   // its keys work on a row only
   var nn = nowNext(ch);
   setLogo($('d-logo'), ch.logo);
   $('d-name').textContent = ch.name + (isFav(ch) ? '  ♥' : '');

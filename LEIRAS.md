@@ -102,7 +102,7 @@ Rootolt tévén (Homebrew Channel) nincs ilyen korlát.
 | Sárga | Összes csatorna / kedvencek | |
 
 A vezérlőkben ▲ gombbal érsz az idősávra, ott ◀ / ▶ gombbal tekerhetsz (visszanézhető csatornákon); a ⏪ / ⏩
-gomb ugyanezt teszi közvetlenül. Az utolsó egy percen belül azonnal ugrik, régebbre a műsort az elejétől tölti be.
+gomb ugyanezt teszi közvetlenül. Az utolsó egy percen belül azonnal ugrik, régebbre a műsort az elejétől tölti be. Az idősávon az OK azonnal odaugrik (vagy megállít / folytat).
 Az **ÉLŐ ▸▸** gomb visszavisz az élő adásba. Élő nézés közben ugyanott az **Elejétől** gomb a futó műsort az elejéről indítja, ha a One TV engedi, és a műsor már legalább egy perce megy.
 
 A **Műsorújság** a fülek sorából, a távirányító műsorújság (Guide) vagy zöld gombjával nyílik; a Guide gomb újabb megnyomása bezárja:

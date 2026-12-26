@@ -1007,7 +1007,7 @@ function ovActivate(k) {
   else if (k === 'gear') { if (trkOpen) closeTracks(); else openTracks(); }
   else if (k === 'golive') { tlTarget = null; ovFocus = 'play'; backToLive(); }
   else if (k === 'fromstart') { ovFocus = 'play'; if (fromStartShown()) playCatchup(cur, nowNext(channels[cur]).now); }
-  else if (k === 'bar') { if (cu) { tlTarget = null; backToLive(); } } // OK on the timeline: back to live
+  else if (k === 'bar') { if (tlTarget != null) { clearTimeout(tlTimer); tlApply(); } else togglePause(); } // OK on the timeline: seek now, otherwise pause / play
 }
 $('ov-back').onclick = function () { ovActivate('back'); };
 $('ov-prev').onclick = function () { ovFocus = 'prev'; ovActivate('prev'); showOverlay(); };

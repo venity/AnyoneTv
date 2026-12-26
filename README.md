@@ -1,179 +1,180 @@
 # Anyone TV
 
-**Unofficial One TV player for LG webOS TVs.**
+**Nem hivatalos OneTV-lejátszó LG webOS tévékre.**
 
-If you have a One TV subscription (One Magyarország, Hungary), Anyone TV lets you watch your channels
-directly on your LG TV, without a set-top box or phone. It is a hobby project, not affiliated with
-One Magyarország Zrt. Please read the [Disclaimer](DISCLAIMER.md) before using it.
+Ha van OneTV-előfizetésed (One Magyarország), az Anyone TV-vel közvetlenül a tévéden nézheted a csatornáidat,
+set-top box vagy telefon nélkül. Hobbiprojekt, a One Magyarország Zrt.-vel nem áll kapcsolatban.
+Használat előtt olvasd el a [jogi nyilatkozatot](DISCLAIMER.md) (angolul).
 
-*Magyarul: [LEIRAS.md](LEIRAS.md)*
+*English: [README_EN.md](README_EN.md)*
 
-![Channel list](docs/images/channels.png)
+![Csatornalista](docs/images/channels.png)
 
-## Features
+## Mit tud
 
-- Live TV on all channels of your subscription, with channel logos and programme information (now / next, description)
-- TV guide, 7 days back and 10 days ahead: starts a running programme live or from its start, or a past one from the beginning
-- Optional: opens the last watched channel full screen at start (Settings, off by default)
-- Catch-up and seeking where One TV allows it (about 7 days back), with the timeline or the ⏪ / ⏩ keys
-- If One TV briefly refuses new streams after many channel changes, the app says why, counts down and tries again by itself
-- Favourites, category filter, profile selection ("Who's watching?") and a PIN-protected Kids profile
-- Channel switching with CH+ / CH−, number keys or a side channel list (◀); small preview while browsing
-- Hungarian subtitles on/off, adjustable subtitle size and background
-- Gear menu in the player: quality for the current channel (Automatic, or one of its real resolutions), subtitles and audio track
-- Video is always pre-buffered, so short network dips do not stall playback
-- Hungarian and English user interface
-- LG Magic Remote support (pointer, scroll wheel)
-- Automatic reconnect when the stream or the network drops
+- Élő adás az előfizetésed összes csatornáján, csatornalogókkal és műsoradatokkal (most / következő, leírás)
+- Műsorújság 7 napra vissza és 10 napra előre: a futó műsort élőben vagy az elejétől, a visszanézhetőt az elejétől indítja
+- Kérésre induláskor teljes képernyőn nyitja meg az utoljára nézett csatornát (Beállítások, alapból kikapcsolva)
+- Visszanézés és tekerés, ahol a OneTV engedi (kb. 7 napra visszamenőleg), az idősávon vagy a ⏪ / ⏩ gombokkal
+- Ha a OneTV a sok csatornaváltás miatt átmenetileg nem indít új adást, az app kiírja az okát, visszaszámol, majd magától újrapróbálja
+- Kedvencek, kategóriaszűrő, profilválasztás („Ki nézi?”) és PIN-kóddal védett gyerekprofil
+- Csatornaváltás CH+ / CH− gombbal, számgombokkal vagy oldalsó csatornalistával (◀); kis előnézet a listában
+- Magyar felirat be/ki, állítható feliratméret és -háttér
+- Fogaskerék menü a lejátszóban: minőség az aktuális csatornán (Automatikus, vagy a csatorna valódi felbontásai közül egy), felirat és hangsáv
+- Az adást mindig előre tölti, így a rövid netes akadások nem állítják meg a képet
+- Magyar és angol kezelőfelület
+- LG Magic Remote támogatás (mutató, görgő)
+- Automatikus újracsatlakozás, ha megszakad az adás vagy a hálózat
 
-| Player | Side channel list | Settings |
+| Lejátszás | Oldalsó csatornalista | Beállítások |
 |---|---|---|
-| ![Player](docs/images/player.png) | ![Side list](docs/images/side-list.png) | ![Settings](docs/images/settings.png) |
+| ![Lejátszás](docs/images/player.png) | ![Oldalsó lista](docs/images/side-list.png) | ![Beállítások](docs/images/settings.png) |
 
-*The video area is black or grey in the screenshots on purpose: the streams are DRM-protected, so they do not appear in screen captures.*
+*A képeken a videó helye szándékosan fekete vagy szürke: az adás DRM-védett, ezért nem kerül rá a képernyőfotóra.*
 
-## Requirements
+## Mi kell hozzá
 
-- LG TV (webOS 22 or newer)
-- Your own valid One TV subscription (e-mail address and password)
-- A computer (Windows, macOS or Linux) on the same network as the TV, for the installation
+- LG TV (webOS 22 vagy újabb)
+- Saját, érvényes OneTV-előfizetés (e-mail cím és jelszó)
+- Egy számítógép (Windows, macOS vagy Linux) ugyanazon a hálózaton, mint a tévé – a telepítéshez
 
-## Installation
+## Telepítés
 
-The app is not in the LG Content Store, so it is installed as a developer app from an `.ipk` file.
+Az app nincs az LG Content Store-ban, ezért fejlesztői appként, `.ipk` fájlból kell telepíteni.
 
-### 1. Enable Developer Mode on the TV
+### 1. Developer Mode bekapcsolása a tévén
 
-*Skip this step if your TV is rooted and has the Homebrew Channel.*
+*Ezt a lépést kihagyhatod, ha a tévéd rootolt, és fent van a Homebrew Channel.*
 
-1. On your computer, create a free account on the [LG webOS TV Developer site](https://webostv.developer.lge.com/)
-   (**Sign in → Create account**) and confirm your e-mail.
-2. On the TV, open the LG Content Store, search for **Developer Mode** and install it.
-3. Start the **Developer Mode** app, sign in with your developer account and switch **Dev Mode Status** on.
-   The TV restarts.
-4. Open the Developer Mode app again and switch the **Key Server** on. Note the TV's **IP address** and the
-   6-character **passphrase** shown on the screen.
+1. A számítógépen regisztrálj ingyenes fiókot az [LG webOS TV Developer oldalon](https://webostv.developer.lge.com/)
+   (**Sign in → Create account**), és erősítsd meg az e-mail címedet.
+2. A tévén nyisd meg az LG Content Store-t, keresd meg a **Developer Mode** appot, és telepítsd.
+3. Indítsd el a **Developer Mode** appot, lépj be a fejlesztői fiókoddal, és kapcsold be a **Dev Mode Status**-t.
+   A tévé újraindul.
+4. Nyisd meg újra a Developer Mode appot, és kapcsold be a **Key Server**-t. Jegyezd fel a tévé **IP címét**
+   és a képernyőn látható 6 karakteres **jelszót** (passphrase).
 
-### 2. Install webOS Dev Manager on your computer
+### 2. A webOS Dev Manager telepítése a számítógépre
 
-Download it from the [webOS Dev Manager releases page](https://github.com/webosbrew/dev-manager-desktop/releases)
-and install it.
+Töltsd le a [webOS Dev Manager letöltési oldaláról](https://github.com/webosbrew/dev-manager-desktop/releases),
+és telepítsd.
 
-### 3. Connect to the TV
+### 3. Kapcsolódás a tévéhez
 
-1. In Dev Manager, click **Add device**.
-2. Enter the TV's IP address, choose **Developer Mode** (or **Rooted** for a rooted TV)
-   and type the passphrase from the Developer Mode app.
-3. The TV appears in the device list.
+1. A Dev Managerben kattints az **Add device** gombra.
+2. Add meg a tévé IP címét, válaszd a **Developer Mode** módot (rootolt tévénél a **Rooted**-et),
+   és írd be a Developer Mode appban látott jelszót.
+3. A tévé megjelenik az eszközlistában.
 
-### 4. Install the app
+### 4. Az app telepítése
 
-1. Download the `AnyoneTV_<version>.ipk` file.
-2. In Dev Manager, open the **Apps** tab and click **Install** (or drag the `.ipk` file onto the window).
-3. Anyone TV now appears among the apps on your TV.
+1. Töltsd le az `AnyoneTV_<verzió>.ipk` fájlt.
+2. A Dev Managerben nyisd meg az **Apps** fület, és kattints az **Install** gombra (vagy húzd az `.ipk` fájlt az ablakba).
+3. Az Anyone TV megjelenik a tévé appjai között.
 
-### 5. First start
+### 5. Első indítás
 
-Start **Anyone TV** on the TV, choose your language with the flags at the bottom, and sign in with your
-One TV e-mail address and password. Your login details are stored only on your TV.
+Indítsd el az **Anyone TV**-t a tévén, alul a zászlókkal válaszd ki a nyelvet, és lépj be a OneTV-s
+e-mail címeddel és jelszavaddal. A belépési adatok csak a tévéden tárolódnak.
 
-![Login](docs/images/login.png)
+![Bejelentkezés](docs/images/login.png)
 
-### Keeping Developer Mode active
+### Hogy ne kapcsoljon ki a Developer Mode
 
-In Developer Mode the TV keeps developer apps only for a limited time. Open the Developer Mode app now and then
-and press **Extend** next to *Remain Session*, otherwise the app is removed when the session expires.
-The Key Server switches off after every restart; you only need it to install or update the app.
-Rooted TVs (Homebrew Channel) have no such limit.
+Developer Mode-ban a tévé csak korlátozott ideig tartja meg a fejlesztői appokat. Időnként nyisd meg a
+Developer Mode appot, és nyomd meg az **Extend** gombot a *Remain Session* mellett, különben a munkamenet
+lejártakor az app törlődik. A Key Server minden újraindításkor kikapcsol; csak telepítéshez és frissítéshez kell.
+Rootolt tévén (Homebrew Channel) nincs ilyen korlát.
 
-## Using the app
+## Használat
 
-| Key | Channel list | While watching |
+| Gomb | Csatornalista | Nézés közben |
 |---|---|---|
-| ▲ / ▼ | Select channel | Show controls |
-| OK | Watch | Show controls |
-| ◀ | Favourite on/off (♡) | Side channel list |
-| ▶ | Programme details | Show controls |
-| 0–9 | Jump to channel number | Jump to channel number |
-| ▶❚❚ | – | Pause / play |
-| ⏪ / ⏩ | – | Seek back / forward |
-| CH+ / CH− | – | Next / previous channel |
-| Back | Up to the tabs, then the Exit button (OK there closes the app) | Back to the list |
-| Yellow | All channels / favourites | |
+| ▲ / ▼ | Csatorna kijelölése | Vezérlők megjelenítése |
+| OK | Nézés | Vezérlők megjelenítése |
+| ◀ | Kedvenc be/ki (♡) | Oldalsó csatornalista |
+| ▶ | Műsor részletei | Vezérlők megjelenítése |
+| 0–9 | Ugrás a csatornaszámra | Ugrás a csatornaszámra |
+| ▶❚❚ | – | Szünet / lejátszás |
+| ⏪ / ⏩ | – | Tekerés vissza / előre |
+| CH+ / CH− | – | Következő / előző csatorna |
+| Vissza | Fel a fülekre, majd a Kilépés gombra (ott OK-ra bezárul az app) | Vissza a listára |
+| Sárga | Összes csatorna / kedvencek | |
 
-In the controls, press ▲ to reach the timeline, then ◀ / ▶ to seek (on channels with catch-up); ⏪ / ⏩ do the same
-directly. Within the last minute the jump is instant, further back the programme is loaded from the start. The marker only moves while you seek; OK jumps there (without a pending seek OK pauses / plays).
-**LIVE ▸▸** jumps back to the live broadcast. While watching live, **From start** (same place) plays the running programme from its beginning, if One TV allows it and it has been on for at least a minute.
+A vezérlőkben ▲ gombbal érsz az idősávra, ott ◀ / ▶ gombbal tekerhetsz (visszanézhető csatornákon); a ⏪ / ⏩
+gomb ugyanezt teszi közvetlenül. Az utolsó egy percen belül azonnal ugrik, régebbre a műsort az elejétől tölti be. Tekerés közben csak a jelölő mozog, OK-ra ugrik oda (tekerés nélkül az OK megállít / folytat).
+Az **ÉLŐ ▸▸** gomb visszavisz az élő adásba. Élő nézés közben ugyanott az **Elejétől** gomb a futó műsort az elejéről indítja, ha a One TV engedi, és a műsor már legalább egy perce megy.
 
-The **TV guide** opens from the tab row, or with the Guide or green key of the remote; pressing Guide again closes it:
+A **Műsorújság** a fülek sorából, a távirányító műsorújság (Guide) vagy zöld gombjával nyílik; a Guide gomb újabb megnyomása bezárja:
 
-| Key | TV guide |
+| Gomb | Műsorújság |
 |---|---|
-| ◀ / ▶ | Previous / next programme |
-| ▲ / ▼, CH+ / CH− | Channel, or a page of channels |
-| OK | Running: watch live (or choose *From the start*, if allowed) · replayable (↺): from the start · later: description |
-| ⏪ / ⏩ | Previous / next day |
-| 0–9 | Jump to channel number |
-| Green / yellow | Back to now / favourites only |
-| Back | Up to the days, then close; while watching, back to the guide |
+| ◀ / ▶ | Előző / következő műsor |
+| ▲ / ▼, CH+ / CH− | Csatorna, illetve oldalanként |
+| OK | Futó műsor: élőben (vagy *Az elejétől*, ha engedélyezett) · visszanézhető (↺): az elejétől · későbbi: leírás |
+| ⏪ / ⏩ | Előző / következő nap |
+| 0–9 | Ugrás a csatornaszámra |
+| Zöld / sárga | Vissza a jelenhez / csak a kedvencek |
+| Vissza | Fel a napokhoz, majd kilépés; műsornézésből vissza a műsorújságba |
 
-![TV guide](docs/images/guide.png)
+![Műsorújság](docs/images/guide.png)
 
-At the right end of the tab row:
+A fülek sorának jobb végén:
 
-- the **profile button** (picture and name of the active profile) opens the "Who's watching?" screen: choose a profile
-  with ◀ / ▶ and press OK to switch; ▼ reaches **Sign out**, under it you see which account is signed in;
-  Back returns to the list
-- the **gear** opens the **Settings** (language, quality for all channels: Automatic / Best / Good / Low, subtitle size
-  and background, full screen at start, Kids profile PIN)
-- the **Exit** button (red when selected) closes the app
+- a **profil gomb** (az aktív profil képe és neve) a „Ki nézi?” képernyőt nyitja: ◀ / ▶ választ, OK-ra átvált;
+  ▼-ra érhető el a **Kijelentkezés**, alatta látszik, melyik fiókkal vagy bejelentkezve; a Vissza visszavisz a listára
+- a **fogaskerék** a **Beállításokat** nyitja (nyelv, minőség minden csatornára: Automatikus / Legjobb / Jó / Gyenge,
+  feliratméret és -háttér, induláskor teljes képernyő, gyerekprofil PIN-kód)
+- a **Kilépés** gomb (kijelölve piros) bezárja az appot
 
-![Who's watching?](docs/images/profiles.png)
+![Ki nézi?](docs/images/profiles.png)
 
-## Kids profile
+## Gyerekprofil
 
-The profile picker ("Who's watching?") has a **Kids** profile that exists only on your TV; your One TV account
-is not changed. The first time you open it, you choose a 4-digit PIN.
+A profilválasztóban („Ki nézi?”) van egy **Gyerek** profil, amely csak a tévéden létezik, a OneTV-fiókodon
+nem változtat. Első megnyitáskor egy 4 jegyű PIN-kódot kell megadni.
 
-- One simple list with only the channels of One TV's *Gyerekműsorok* (children's programmes) category: no
-  category selector and no favourites. Number keys, CH+ / CH− and the side list reach only these channels.
-- Programmes rated 12+ are blocked: they cannot be started or watched back, and if one begins, playback stops
-  and the app returns to the channel list. Programmes without an age rating are allowed.
-- Leaving the profile (profile switch, sign out) asks for the PIN. If the app is closed in the Kids profile,
-  it starts there again.
-- Forgot the PIN? Press ▲ on the PIN screen and enter your One TV password. The PIN is cleared and you choose
-  a new one the next time. From any other profile you can also reset it in **Settings → Kids profile PIN**.
-- A profile marked as a child profile in your One TV account works the same way.
+- Egyetlen egyszerű lista, csak a OneTV *Gyerekműsorok* kategóriájába tartozó csatornákkal: nincs kategóriaválasztó
+  és nincsenek kedvencek. A számgombokkal, a CH+ / CH− gombbal és az oldalsó listával is csak ezekre lehet váltani.
+- A 12+ korhatárú műsorok tiltottak: nem indíthatók el és nem nézhetők vissza, és ha ilyen kezdődik, a lejátszás
+  leáll, az app visszalép a csatornalistára. A korhatár nélküli műsorok engedélyezettek.
+- A profil elhagyásához (profilváltás, kijelentkezés) PIN-kód kell. Ha az appot a gyerekprofilban zárod be,
+  legközelebb is abban indul.
+- Elfelejtetted a PIN-t? A PIN-képernyőn nyomd meg a ▲ gombot, és add meg a OneTV-jelszavadat. A PIN törlődik,
+  és legközelebb újat adhatsz meg. Bármelyik másik profilból a **Beállítások → Gyerekprofil PIN-kód** sorban is
+  visszaállíthatod.
+- A OneTV-fiókodban gyerekprofilként jelölt profil ugyanígy működik.
 
-![Kids profile](docs/images/kids.png)
+![Gyerekprofil](docs/images/kids.png)
 
-## Building from source
+## Fordítás forrásból
 
-Requirements: Node.js 18+ and the webOS CLI (`npm install -g @webos-tools/cli`).
+Kell hozzá: Node.js 18+ és a webOS CLI (`npm install -g @webos-tools/cli`).
 
-    bash scripts/build-tv.sh --package     # dist/AnyoneTV_<version>.ipk (shareable, no personal data)
-    bash scripts/build-tv.sh <device>      # build, install and start on a TV added with ares-setup-device
+    bash scripts/build-tv.sh --package     # dist/AnyoneTV_<verzió>.ipk (megosztható, személyes adat nélkül)
+    bash scripts/build-tv.sh <eszköz>      # fordítás, telepítés és indítás az ares-setup-device-szal hozzáadott tévén
 
-`--my` additionally puts the device ID from `.onetv-session.json` into the package (`AnyoneTV_<version>_my.ipk`),
-so your own TV does not take a new device slot on your One TV account. Never share such a package.
+A `--my` kapcsoló a `.onetv-session.json`-ban lévő eszköz ID-t is beleteszi a csomagba (`AnyoneTV_<verzió>_my.ipk`),
+így a saját tévéd nem foglal új eszközhelyet a OneTV-fiókodban. Ezt a csomagot soha ne add tovább.
 
-The CDN sends an incomplete certificate chain; the missing public intermediate certificate is in `certs/`
-(refresh it with `bash scripts/fetch-intermediate.sh <host>` if needed).
+A CDN hiányos tanúsítványláncot küld; a hiányzó, nyilvános köztes tanúsítvány a `certs/` mappában van
+(szükség esetén frissíthető: `bash scripts/fetch-intermediate.sh <hoszt>`).
 
-Project layout:
+A projekt felépítése:
 
-- `webos/app/` – the TV app (UI; Shaka Player 5.3.8, Apache-2.0, in `lib/`; translations in `i18n.js`)
-- `webos/service/` – webOS JS service; runs `core.cjs` (One TV API, programme guide, Widevine licensing,
-  media proxy) on 127.0.0.1:47800 on the TV
-- `webos/brand/anyone/` – logos
-- `scripts/` – build scripts
+- `webos/app/` – a tévés app (felület; Shaka Player 5.3.8, Apache-2.0, a `lib/` mappában; fordítások: `i18n.js`)
+- `webos/service/` – webOS JS service; a tévén a 127.0.0.1:47800 porton futtatja a `core.cjs`-t
+  (OneTV API, műsorújság, Widevine licenc, média proxy)
+- `webos/brand/anyone/` – logók
+- `scripts/` – build scriptek
 
-## Disclaimer
+## Jogi nyilatkozat
 
-Unofficial, non-commercial hobby project, not affiliated with One Magyarország Zrt., LG or any broadcaster.
-It only works with your own valid subscription, does not circumvent DRM and does not record or redistribute
-content. See [DISCLAIMER.md](DISCLAIMER.md).
+Nem hivatalos, nem kereskedelmi hobbiprojekt, a One Magyarország Zrt.-vel, az LG-vel és a műsorszolgáltatókkal
+nem áll kapcsolatban. Csak saját, érvényes előfizetéssel működik, nem kerüli meg a DRM-et, műsort nem rögzít és
+nem továbbít.
+Részletek: [DISCLAIMER.md](DISCLAIMER.md).
 
-## License
+## Licenc
 
-[MIT](LICENSE). Shaka Player (`webos/app/lib`) is under the Apache License 2.0.
+[MIT](LICENSE). A Shaka Player (`webos/app/lib`) Apache 2.0 licenc alatt áll.

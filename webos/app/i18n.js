@@ -142,8 +142,9 @@ var EN = {
   'Ez egy példa felirat, így fog kinézni': 'This is a sample subtitle, this is how it',
   'a tévén nézés közben.': 'will look while watching TV.',
   '▲ ▼ beállítás · ◀ ▶ választás · OK / Vissza: kész': '▲ ▼ setting · ◀ ▶ choose · OK / Back: done',
-  'Nem hivatalos alkalmazás, a OneTV-vel / One Magyarország Zrt.-vel nem áll kapcsolatban. Csak saját, érvényes előfizetéssel használható. A védjegyek és logók a jogtulajdonosaiké.':
-    'Unofficial app, not affiliated with OneTV / One Magyarország Zrt. Use only with your own valid subscription. Trademarks and logos belong to their respective owners.',
+  'Nem hivatalos alkalmazás, a OneTV-vel / One Magyarország Zrt.-vel nem áll kapcsolatban. Csak saját, érvényes előfizetéssel használható.':
+    'Unofficial app, not affiliated with OneTV / One Magyarország Zrt. Use only with your own valid subscription.',
+  'A védjegyek és logók a jogtulajdonosaiké.': 'Trademarks and logos belong to their respective owners.',
   // languages (audio tracks)
   'Magyar': 'Hungarian', 'Eredeti nyelv': 'Original language', 'Angol': 'English', 'Német': 'German',
   'Francia': 'French', 'Ukrán': 'Ukrainian', 'Narrált (hangos leírás)': 'Narrated (audio description)',

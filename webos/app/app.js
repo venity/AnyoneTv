@@ -486,9 +486,11 @@ function canRestart(i) {
   var nn = nowNext(channels[i]);
   return !!(nn.now && (nn.now.so || nn.now.cu));
 }
-/** Play the current programme (or an earlier one) from the start. */
+var CU_START_LEAD = 60;   // "from the start" begins this many seconds before the listed start (schedules are not exact)
+/** Play the current programme (or an earlier one) from the start; offset = seconds from the listed start. */
 function playCatchup(i, p, offset) {
   cu = { prog: p };
+  if (offset == null) offset = -CU_START_LEAD;
   startStream(i, { url: catchupUrl(channels[i], p), seek: CU_GUARD_START + (offset || 0), seekEpoch: p.start + (offset || 0), keepCu: true });
   showOverlay(ovFocus === 'bar' ? 'bar' : 'play');
 }

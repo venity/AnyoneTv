@@ -1082,7 +1082,6 @@ function sideKey(k, isBack) {
 // The channel's top height behaves as "always the best" (minHeight); a lower one is an upper limit (maxHeight).
 // Pre-buffering is always on; the live delay is 15 s for Automatic / Best and 30 s for Good / Low.
 var BUFFER_AHEAD = 45;   // seconds of video loaded ahead
-var MINI_BUFFER = 10;    // in the small window (list, guide): less ahead, so it starts sooner and switches up sooner
 var REBUFFER = 8;        // after a stall, wait for this many seconds before playing on
 var START_BUFFER = 0.5;  // a new channel starts with this many: with 8 the first picture stood still for seconds
 var START_PHASE = 10000; // ms after it first plays; only then does REBUFFER apply, so a short dip right after the start is no long stop
@@ -1133,8 +1132,6 @@ function wantedHeight(heights) {
 }
 function qualityRestrictions(heights) {
   var r = { minHeight: 0, maxHeight: Infinity };
-  // small window: the 'Gyenge' level (the third highest), whatever the setting; full screen gets the chosen one
-  if (miniVideo()) { r.maxHeight = heights && heights.length ? heights[Math.min(heights.length, QUALITY_COUNT) - 1] : 480; return r; }
   var h = heights && heights.length ? wantedHeight(heights) : 'auto';
   if (h === 'auto') return r;
   if (h === heights[0] && (pickedHeight() || getQuality() === 'best')) r.minHeight = h;   // always the best
@@ -1151,38 +1148,11 @@ function configureVideo() {
   if (!player) return;
   var ch = cur >= 0 ? channels[cur] : null;
   var known = ch && chHeights[ch.drmId];
-  wasMini = miniVideo();
   player.configure({
-    streaming: { bufferingGoal: wasMini ? MINI_BUFFER : BUFFER_AHEAD, rebufferingGoal: starting ? START_BUFFER : REBUFFER },
+    streaming: { bufferingGoal: BUFFER_AHEAD, rebufferingGoal: starting ? START_BUFFER : REBUFFER },
     manifest: { defaultPresentationDelay: liveDelay() },
-    abr: { restrictions: known || wasMini ? qualityRestrictions(known) : { minHeight: 0, maxHeight: Infinity } },
+    abr: { restrictions: known ? qualityRestrictions(known) : { minHeight: 0, maxHeight: Infinity } },
   });
-}
-/** The video is in the small window (list, guide, Settings over the list), not full screen. */
-function miniVideo() { return mode !== 'player'; }
-var wasMini = null;
-/** Small <-> full screen with a running stream: other quality limits and buffer, no reload (the live delay stays).
- *  Going full screen it switches up at once instead of after the low-quality buffer. */
-function syncMiniQuality() {
-  if (!player || !streamOn || wasMini === null || miniVideo() === wasMini) return;
-  configureVideo();
-  applyQuality();
-  if (!wasMini) switchUpNow();
-}
-function switchUpNow() {
-  try {
-    var r = qualityRestrictions(loadedHeights());
-    var tracks = player.getVariantTracks(), act = null, i;
-    for (i = 0; i < tracks.length; i++) if (tracks[i].active) act = tracks[i];
-    if (!act) return;
-    var bw = (player.getStats().estimatedBandwidth || 0) * 0.85, best = null;
-    tracks.forEach(function (t) {
-      if (t.language !== act.language || t.channelsCount !== act.channelsCount || !t.height) return;
-      if (t.height < r.minHeight || t.height > r.maxHeight || t.bandwidth > bw) return;
-      if (!best || t.bandwidth > best.bandwidth) best = t;
-    });
-    if (best && best.height > act.height) player.selectVariantTrack(best, true, 2);   // drop the buffered low quality, 2 s margin
-  } catch (e) { console.log('switch up error', e); }
 }
 /** After load (and on change): quality limits from the loaded tracks. */
 function applyQuality() {
@@ -1553,7 +1523,6 @@ function renderDetail() {
 /** In the list view the small video is placed below the right text panel. */
 var pipSize = null; // size with the description closed; stays the same when it is opened
 function placePip() {
-  syncMiniQuality();
   if (notice) setTimeout(renderNotice, 0);
   if (mode !== 'browse') setPreviewHidden(false);
   var vs = video.style, ss = $('spinner').style, det = $('detail');
@@ -1648,7 +1617,6 @@ function openBrowse(t) {
   sel = v.length ? (pos >= 0 ? pos : 0) : -1;
   headIdx = headHome();
   hideOverlay();
-  syncMiniQuality();
   show('list', true);
   renderList();
 }

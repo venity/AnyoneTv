@@ -13,7 +13,7 @@ One Magyarország Zrt. Please read the [Disclaimer](DISCLAIMER.md) before using 
 ## Features
 
 - Live TV on all channels of your subscription, with channel logos and programme information (now / next, description)
-- TV guide, 7 days back and 10 days ahead: starts a running programme live, or a past one from the beginning
+- TV guide, 7 days back and 10 days ahead: starts a running programme live or from its start, or a past one from the beginning
 - Optional: opens the last watched channel full screen at start (Settings, off by default)
 - Catch-up and seeking where One TV allows it (about 7 days back), with the timeline or the ⏪ / ⏩ keys
 - If One TV briefly refuses new streams after many channel changes, the app says why, counts down and tries again by itself
@@ -103,7 +103,7 @@ Rooted TVs (Homebrew Channel) have no such limit.
 
 In the controls, press ▲ to reach the timeline, then ◀ / ▶ to seek (on channels with catch-up); ⏪ / ⏩ do the same
 directly. Within the last minute the jump is instant, further back the programme is loaded from the start.
-**LIVE ▸▸** jumps back to the live broadcast.
+**LIVE ▸▸** jumps back to the live broadcast. While watching live, **From start** (same place) plays the running programme from its beginning, if One TV allows it and it has been on for at least a minute.
 
 The **TV guide** opens from the tab row, or with the Guide or green key of the remote; pressing Guide again closes it:
 
@@ -111,7 +111,7 @@ The **TV guide** opens from the tab row, or with the Guide or green key of the r
 |---|---|
 | ◀ / ▶ | Previous / next programme |
 | ▲ / ▼, CH+ / CH− | Channel, or a page of channels |
-| OK | Running: watch live · replayable (↺): from the start · later: description |
+| OK | Running: watch live (or choose *From the start*, if allowed) · replayable (↺): from the start · later: description |
 | ⏪ / ⏩ | Previous / next day |
 | 0–9 | Jump to channel number |
 | Green / yellow | Back to now / favourites only |

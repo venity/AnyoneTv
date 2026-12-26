@@ -473,6 +473,15 @@ function onVideoEnded() {
   if (nowSec() - at < 60) backToLive();
   else playCatchup(cur, p, at - p.start);
 }
+var FROMSTART_MIN = 60;   // the "from the start" offer appears once the programme has run this many seconds
+/** The running programme can be watched from its start (OneTV allows it) and has been on for a while. */
+function fromStartOk(p) { return !!(p && !p.filler && (p.so || p.cu) && nowSec() - p.start >= FROMSTART_MIN && nowSec() < p.end); }
+/** Player: the "Elejétől" button, in place of ÉLŐ, while watching live. */
+function fromStartShown() {
+  if (cu || !streamOn || cur < 0 || mode !== 'player' || goLiveShown()) return false;
+  var p = nowNext(channels[cur]).now;
+  return fromStartOk(p) && progAllowed(p);
+}
 function canRestart(i) {
   var nn = nowNext(channels[i]);
   return !!(nn.now && (nn.now.so || nn.now.cu));
@@ -870,6 +879,9 @@ function renderOverlay() {
   var gl = goLiveShown();
   if (!gl && ovFocus === 'golive') ovFocus = 'play';
   $('ov-golive').className = 'ovbtn pill' + (gl ? '' : ' hidden') + (ovFocus === 'golive' ? ' focus' : '');
+  var fs = fromStartShown();
+  if (!fs && ovFocus === 'fromstart') ovFocus = 'play';
+  $('ov-fromstart').className = 'ovbtn pill' + (fs ? '' : ' hidden') + (ovFocus === 'fromstart' ? ' focus' : '');
   $('ov-gear').className = 'ovbtn round side' + (streamOn ? '' : ' hidden') + (ovFocus === 'gear' ? ' focus' : '') + (trkOpen ? ' open' : '');
 }
 // ---------- timeline (seeking within the programme) ----------
@@ -992,6 +1004,7 @@ function ovActivate(k) {
   else if (k === 'play') togglePause();
   else if (k === 'gear') { if (trkOpen) closeTracks(); else openTracks(); }
   else if (k === 'golive') { tlTarget = null; ovFocus = 'play'; backToLive(); }
+  else if (k === 'fromstart') { ovFocus = 'play'; if (fromStartShown()) playCatchup(cur, nowNext(channels[cur]).now); }
   else if (k === 'bar') { if (cu) { tlTarget = null; backToLive(); } } // OK on the timeline: back to live
 }
 $('ov-back').onclick = function () { ovActivate('back'); };
@@ -1000,6 +1013,7 @@ $('ov-next').onclick = function () { ovFocus = 'next'; ovActivate('next'); showO
 $('ov-nb-prev').onclick = function () { ovFocus = 'prev'; ovActivate('prev'); showOverlay(); };
 $('ov-nb-next').onclick = function () { ovFocus = 'next'; ovActivate('next'); showOverlay(); };
 $('ov-golive').onclick = function () { ovActivate('golive'); showOverlay(); };
+$('ov-fromstart').onclick = function () { ovActivate('fromstart'); showOverlay(); };
 $('ov-play').onclick = function () { ovFocus = 'play'; ovActivate('play'); showOverlay(); };
 document.addEventListener('mousemove', function () { if (mode === 'player' && !csOpen) showOverlay(); });
 
@@ -1337,6 +1351,7 @@ function playerKey(k, isBack) {
   if (trkOpen) { tracksKey(k); showOverlay(); return true; }
   var row = hasNeighbours() ? ['prev', 'play', 'next'] : ['play'];
   if (goLiveShown()) row.unshift('golive');
+  else if (fromStartShown()) row.unshift('fromstart');
   if (streamOn) row.push('gear');
   var hasBar = tlAvailable();
   var top = ovFocus === 'back';
@@ -2397,7 +2412,7 @@ $('cs-items').addEventListener('wheel', function (e) {
   wheelStep(e, function (d) { if (csOpen) sideKey(d > 0 ? KEY.DOWN : KEY.UP, false); });
 }, { passive: false });
 [['ov-back', 'back'], ['ov-prev', 'prev'], ['ov-next', 'next'], ['ov-nb-prev', 'prev'], ['ov-nb-next', 'next'],
- ['ov-play', 'play'], ['ov-golive', 'golive'], ['ov-gear', 'gear']].forEach(function (b) {
+ ['ov-play', 'play'], ['ov-golive', 'golive'], ['ov-fromstart', 'fromstart'], ['ov-gear', 'gear']].forEach(function (b) {
   $(b[0]).addEventListener('mouseenter', function () {
     if (!pointerMoved() || mode !== 'player' || ovFocus === b[1]) return;
     ovFocus = b[1]; showOverlay();

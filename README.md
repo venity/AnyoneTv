@@ -102,7 +102,7 @@ Rooted TVs (Homebrew Channel) have no such limit.
 | Yellow | All channels / favourites | |
 
 In the controls, press ▲ to reach the timeline, then ◀ / ▶ to seek (on channels with catch-up); ⏪ / ⏩ do the same
-directly. Within the last minute the jump is instant, further back the programme is loaded from the start. OK on the timeline jumps at once (or pauses / plays).
+directly. Within the last minute the jump is instant, further back the programme is loaded from the start. The marker only moves while you seek; OK jumps there (without a pending seek OK pauses / plays).
 **LIVE ▸▸** jumps back to the live broadcast. While watching live, **From start** (same place) plays the running programme from its beginning, if One TV allows it and it has been on for at least a minute.
 
 The **TV guide** opens from the tab row, or with the Guide or green key of the remote; pressing Guide again closes it:

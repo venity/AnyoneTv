@@ -56,6 +56,7 @@ var EN = {
   'OK: nézés · ◀ balra: kedvenc · ▶ jobbra: részletek': 'OK: watch · ◀ left: favourite · ▶ right: details',
   '▲ ▼ választás · OK: váltás · ◀ ▶ bezárás': '▲ ▼ select · OK: switch · ◀ ▶ close',
   '◀ ▶ tekerés': '◀ ▶ seek',
+  'OK: ugrás ide': 'OK: jump here',
   'Még nincs kedvenc csatornád.': 'You have no favourite channels yet.',
   'Nincs {0}. csatorna': 'There is no channel {0}',
   'Betöltés…': 'Loading…',

@@ -926,7 +926,7 @@ function renderTimeline() {
   lag.style.left = pct(pos); lag.style.width = pct(Math.max(0, t.live - pos));
   lag.style.display = CU_UI.b && t.edge - pos >= AT_LIVE ? '' : 'none';
   var hint = $('ov-hint');
-  hint.textContent = CU_UI.c && avail && ovFocus === 'bar' ? T('◀ ▶ tekerés') : '';
+  hint.textContent = CU_UI.c && avail && ovFocus === 'bar' ? T(tlTarget != null ? 'OK: ugrás ide' : '◀ ▶ tekerés') : '';
   var behind = t.edge - pos;
   var atLive = behind < AT_LIVE;
   var lv = $('ov-live');
@@ -940,7 +940,7 @@ function renderTimeline() {
   lab.textContent = hhmm(t.p.start + pos);
   bar.className = 'progress tl' + (ovFocus === 'bar' ? ' focus' : '') + (avail ? ' avail' : '') + (tlTarget != null || !atLive ? ' behind' : '');
 }
-/** Left/right on the timeline: accelerating steps, the actual seek happens after a short pause. */
+/** Left/right on the timeline: accelerating steps, only moves the marker; OK seeks there. */
 function tlScrub(dir) {
   var t = tlState();
   if (!t) return;
@@ -950,8 +950,7 @@ function tlScrub(dir) {
   var step = TL_STEPS[Math.min(tlStreak, TL_STEPS.length - 1)];
   if (tlTarget == null) tlTarget = t.pos;
   tlTarget = Math.max(0, Math.min(t.edge, tlTarget + dir * step));
-  clearTimeout(tlTimer);
-  tlTimer = setTimeout(tlApply, 700);
+  clearTimeout(tlTimer);   // the seek happens only on OK (Misi); leaving the timeline cancels it
 }
 function tlApply() {
   var t = tlState();
@@ -996,7 +995,7 @@ function showOverlay(focus) {
   clearTimeout(ovTimer);
   ovTimer = setTimeout(hideOverlay, trkOpen ? OV_TIMEOUT * 3 : OV_TIMEOUT);
 }
-function hideOverlay() { clearTimeout(ovTimer); closeTracks(); show('ov', false); }
+function hideOverlay() { clearTimeout(ovTimer); tlTarget = null; closeTracks(); show('ov', false); }
 setInterval(function () { if (mode === 'player' && overlayVisible()) renderOverlay(); }, 1000);
 function ovActivate(k) {
   k = k || ovFocus;
@@ -1358,6 +1357,7 @@ function playerKey(k, isBack) {
   var hasBar = tlAvailable();
   var top = ovFocus === 'back';
   if (ovFocus === 'bar' && (k === KEY.LEFT || k === KEY.RIGHT)) tlScrub(k === KEY.LEFT ? -1 : 1);
+  else if (ovFocus === 'bar' && tlTarget != null && k !== KEY.OK && (k === KEY.UP || k === KEY.DOWN)) { tlTarget = null; ovFocus = k === KEY.UP ? 'back' : 'play'; }
   else if (top && (k === KEY.LEFT || k === KEY.RIGHT)) { /* the back button is alone at the top */ }
   else if (k === KEY.LEFT) ovFocus = row[Math.max(0, row.indexOf(ovFocus) - 1)];
   else if (k === KEY.RIGHT) ovFocus = row[Math.min(row.length - 1, row.indexOf(ovFocus) + 1)];

@@ -527,8 +527,7 @@ function streamDateAt() {
 function seekToEpoch(T, clampOk) {
   if (!player) return false;
   var r = player.seekRange(), D = streamDateAt(), c;
-  if (cu && cu.anchor) c = cu.anchor.ct + (T - cu.anchor.ep);
-  else if (D != null) c = video.currentTime + (T - D);
+  if (D != null) c = video.currentTime + (T - D);
   else if (cu) c = r.start + CU_GUARD_START + (T - cu.prog.start);   // fallback: the requested 5-minute lead-in
   else return false;
   if (!clampOk && (c < r.start + 2 || c > r.end)) return false;
@@ -540,9 +539,8 @@ function cuPos() {
   if (!cu || !player) return null;
   var r = player.seekRange();
   var D = streamDateAt();
-  var rel = cu.anchor ? cu.anchor.ep + (video.currentTime - cu.anchor.ct) - cu.prog.start
-    : D != null ? D - cu.prog.start : video.currentTime - r.start - CU_GUARD_START;
-  return { pos: Math.max(-CU_GUARD_START, rel), dur: cu.prog.end - cu.prog.start, range: r };   // negative = before the listed start
+  var rel = D != null ? D - cu.prog.start : video.currentTime - r.start - CU_GUARD_START;
+  return { pos: Math.max(0, rel), dur: cu.prog.end - cu.prog.start, range: r };
 }
 function seekBy(sec) {
   if (!player) return;
@@ -660,14 +658,9 @@ function startStream(i, opts) {
     .then(function () {
       if (my === playToken) { applyQuality(); applyTrackPrefs(); ensurePlaying(); }
       if (my !== playToken || !opts.seek) return;
-      if (cu) cu.anchor = null;
-      if (!(opts.seekEpoch && streamDateAt() != null && seekToEpoch(opts.seekEpoch, true))) {
-        var r = player.seekRange();
-        video.currentTime = Math.min(r.start + opts.seek, r.end - 1);
-      }
-      // catch-up: remember which wall-clock time this video position is; later positions and seeks are
-      // counted from here, so they do not depend on the stream's clock or on a moving seek range
-      if (cu && opts.seekEpoch) cu.anchor = { ct: video.currentTime, ep: opts.seekEpoch };
+      if (opts.seekEpoch && streamDateAt() != null && seekToEpoch(opts.seekEpoch, true)) return;
+      var r = player.seekRange();
+      video.currentTime = Math.min(r.start + opts.seek, r.end - 1);
     })
     .catch(function (e) {
       if (my !== playToken || (e && e.code === 7000) || e.needLogin) return;
@@ -902,8 +895,6 @@ var TL_STEPS = [10, 10, 30, 30, 60, 60, 120, 120, 300];
 var AT_LIVE = 12;      // closer than this to the live point counts as live (tolerance for stalls / drift)
 function tlProg() { return cu ? cu.prog : nowNext(channels[cur]).now; }
 function goLiveShown() { if (!CU_UI.a || !cu) return false; var t = tlState(); return !!t && t.edge - t.pos >= AT_LIVE; }
-/** Earliest timeline position: in catch-up the 5-minute lead-in before the listed start can be reached too. */
-function tlMin() { return cu ? -CU_GUARD_START : 0; }
 function tlAvailable() { var p = tlProg(); return !!(p && (cu || p.so || p.cu)); }
 function tlState() {
   var p = tlProg();
@@ -916,7 +907,7 @@ function tlState() {
   // live stream: the player's own live point (end of the seek range, already behind by the live delay) counts as live
   if (D != null && player) { var r = player.seekRange(); edge = Math.max(0, Math.min(live, D + (r.end - video.currentTime) - p.start)); }
   var pos = cu ? (cuPos() ? cuPos().pos : 0) : (D != null ? D - p.start : edge);
-  return { p: p, dur: dur, live: live, edge: edge, pos: Math.max(tlMin(), Math.min(pos, live)) };
+  return { p: p, dur: dur, live: live, edge: edge, pos: Math.max(0, Math.min(pos, live)) };
 }
 function renderTimeline() {
   var t = tlState();
@@ -958,7 +949,7 @@ function tlScrub(dir) {
   tlLast = nowMs;
   var step = TL_STEPS[Math.min(tlStreak, TL_STEPS.length - 1)];
   if (tlTarget == null) tlTarget = t.pos;
-  tlTarget = Math.max(tlMin(), Math.min(t.edge, tlTarget + dir * step));
+  tlTarget = Math.max(0, Math.min(t.edge, tlTarget + dir * step));
   clearTimeout(tlTimer);
   tlTimer = setTimeout(tlApply, 700);
 }

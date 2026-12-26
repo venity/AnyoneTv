@@ -5,6 +5,17 @@
 'use strict';
 applyI18n(); // i18n.js
 
+// webOS 5 and 6 have no "gap" in flex boxes: style.css then makes the spaces with margins (html.nogap)
+(function () {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:absolute;visibility:hidden;display:flex;flex-direction:column;row-gap:1px';
+  d.appendChild(document.createElement('div'));
+  d.appendChild(document.createElement('div'));
+  document.body.appendChild(d);
+  if (d.offsetHeight === 0) document.documentElement.classList.add('nogap');
+  document.body.removeChild(d);
+})();
+
 var SERVICE_ID = 'com.anyonetv.player.service';
 var SERVICE_PORT = 47800;
 var IS_TV = typeof window.PalmServiceBridge !== 'undefined';

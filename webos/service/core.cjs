@@ -159,7 +159,7 @@ var LOGO_RETRY = 3600e3;            // after a failed download
 function createLogos(dir, log) {
   var busy = {}, failed = {}, queue = [], running = 0;
   function file(id) { return nodePath.join(dir, id.replace(/[^\w.-]/g, '_') + '.webp'); }
-  function isWebp(b) { return b.length > 12 && b.length < 300000 && b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP'; }
+  function isWebp(b) { return b.length > 12 && b.length < 300000 && b.toString('binary', 0, 4) === 'RIFF' && b.toString('binary', 8, 12) === 'WEBP'; }
   function download(id, wide) {
     return rawRequest('GET', channelLogoUrl(id, wide), { timeout: 10000 }).then(function (r) {
       if (r.status === 200 && isWebp(r.body)) return r.body;

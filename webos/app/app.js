@@ -5,7 +5,7 @@
 'use strict';
 applyI18n(); // i18n.js
 
-// webOS 5 and 6 have no "gap" in flex boxes: style.css then makes the spaces with margins (html.nogap)
+// webOS 4, 5 and 6 have no "gap" in flex boxes: style.css then makes the spaces with margins (html.nogap)
 (function () {
   var d = document.createElement('div');
   d.style.cssText = 'position:absolute;visibility:hidden;display:flex;flex-direction:column;row-gap:1px';
@@ -229,7 +229,12 @@ function renderDropdown() {
     d.onclick = function (ev) { ev.stopPropagation(); ddIdx = i; ddPick(); };
     d.onmouseenter = function () { ddIdx = i; Array.prototype.forEach.call(dd.children, function (x, j) { x.classList.toggle('focus', j === i); }); };
     dd.appendChild(d);
-    if (i === ddIdx) setTimeout(function () { d.scrollIntoView({ block: 'nearest' }); }, 0);
+    if (i === ddIdx) setTimeout(function () {
+      if ('scrollBehavior' in dd.style) return d.scrollIntoView({ block: 'nearest' });
+      var y = d.offsetTop, end = y + d.offsetHeight;     // webOS 4: scrollIntoView has no options yet
+      if (y < dd.scrollTop) dd.scrollTop = y;
+      else if (end > dd.scrollTop + dd.clientHeight) dd.scrollTop = end - dd.clientHeight;
+    }, 0);
   });
 }
 function openDropdown() {

@@ -1,6 +1,6 @@
 'use strict';
 // OneTV background engine: API client + Widevine license proxy + media proxy + programme guide, in one HTTP server.
-// CommonJS and Node 8 compatible (webOS 5 runs Node 8.12, webOS 22 Node 12), so no fetch, ?. or ??.
+// CommonJS and plain ES5: webOS 4 runs Node 0.12, webOS 5 Node 8.12, webOS 22 Node 12. What Node 0.12 lacks is in old-node.js.
 // Used by the webOS JS service on the TV (webos/service/service.js) and by dev/server.mjs on a PC.
 var http = require('http');
 var https = require('https');
@@ -8,7 +8,8 @@ var tls = require('tls');
 var crypto = require('crypto');
 var fs = require('fs');
 var nodePath = require('path');
-var URL = require('url').URL;
+var oldNode = require('./old-node.js');
+var URL = oldNode.URL;
 
 var API_BASE = 'https://api.production4ig.opentv.com';
 var IMAGE_BASE = 'https://imageservice.production4ig.opentv.com';
@@ -69,7 +70,7 @@ function ApiError(status, body, path) {
 /**
  * HTTP(S) request. Result: { status, headers, body: Buffer }.
  * Uses the built-in fetch when available (Node 18+; among TVs only webOS 26, which has Node 20).
- * webOS 5-25 (Node 8 / 12 / 16) use the https module below.
+ * webOS 4-25 (Node 0.12 / 8 / 12 / 16) use the https module below.
  */
 function rawRequest(method, url, opts) {
   opts = opts || {};
@@ -102,10 +103,14 @@ var API_CIPHERS = [
   'ECDHE-RSA-AES128-SHA', 'ECDHE-RSA-AES256-SHA', 'AES128-GCM-SHA256', 'AES256-GCM-SHA384', 'AES128-SHA', 'AES256-SHA',
 ].join(':');
 var API_CURVES = 'X25519:P-256:P-384';
-// Node 8 (webOS 5, OpenSSL 1.0.2) knows neither X25519 nor the TLS 1.3 ciphers, and refuses the whole list
-try { tls.createSecureContext({ ciphers: API_CIPHERS, ecdhCurve: API_CURVES }); } catch (e) {
+// Node 8 (webOS 5, OpenSSL 1.0.2) knows neither X25519 nor the TLS 1.3 ciphers, and refuses the whole list;
+// Node 0.12 (webOS 4) takes no list of curves at all: it offers all it knows
+function tlsAccepts(curves) {
+  try { tls.createSecureContext({ ciphers: API_CIPHERS, ecdhCurve: curves }); return true; } catch (e) { return false; }
+}
+if (!tlsAccepts(API_CURVES)) {
   API_CIPHERS = API_CIPHERS.split(':').filter(function (c) { return c.indexOf('TLS_') !== 0; }).join(':');
-  API_CURVES = 'P-256:P-384';
+  API_CURVES = tlsAccepts('P-256:P-384') ? 'P-256:P-384' : undefined;
 }
 var apiAgent = new https.Agent({ keepAlive: true, maxSockets: 6, ALPNProtocols: ['http/1.1'],
   ciphers: API_CIPHERS, ecdhCurve: API_CURVES });
@@ -231,7 +236,7 @@ function createApi(profileName) {
   }
 
   function encryptPassword(password) {
-    return crypto.publicEncrypt({ key: LOGIN_PUBKEY, padding: crypto.constants.RSA_PKCS1_PADDING }, Buffer.from(password, 'utf8')).toString('base64');
+    return crypto.publicEncrypt({ key: LOGIN_PUBKEY, padding: (crypto.constants || require('constants')).RSA_PKCS1_PADDING }, Buffer.from(password, 'utf8')).toString('base64');
   }
 
   function signIn(username, password, deviceId) {
@@ -662,9 +667,10 @@ function createProxy(o) {
   if (extraCAs.length) log(extraCAs.length + ' extra intermediate certificate(s) loaded');
   var agentOpts = { keepAlive: true, maxSockets: 16 };
   if (extraCAs.length && tls.rootCertificates) agentOpts.ca = tls.rootCertificates.concat(extraCAs);
-  else if (extraCAs.length) {          // Node 8 has no list of its root certificates: add ours to its default store
+  else if (!tls.rootCertificates) {    // Node 0.12 and 8 have no list of their root certificates: add ours to the default ones
     agentOpts.secureContext = tls.createSecureContext();
-    extraCAs.forEach(function (pem) { agentOpts.secureContext.context.addCACert(pem); });
+    // Node 0.12 has one store for all connections, so the licence server's root gets in there as well
+    oldNode.ROOTS.concat(extraCAs).forEach(function (pem) { agentOpts.secureContext.context.addCACert(pem); });
   }
   var mediaAgent = new https.Agent(agentOpts);
   var httpAgent = new http.Agent({ keepAlive: true, maxSockets: 16 });
@@ -676,7 +682,7 @@ function createProxy(o) {
     var lib = m[1] === 'https' ? https : http;
     var clientGone = false;
     var up = null;
-    req.on('close', function () { if (!res.writableEnded && !res.finished) {   /* Node 8 has only .finished */ clientGone = true; if (up) up.destroy(); } });
+    req.on('close', function () { if (!res.writableEnded && !res.finished) {   /* Node 0.12 and 8 have only .finished */ clientGone = true; if (up) up.destroy(); } });
 
     function attempt(n) {
       up = lib.get(urlOptions(target, { headers: { 'User-Agent': DEVICE.user_agent }, agent: m[1] === 'https' ? mediaAgent : httpAgent }), function (r) {

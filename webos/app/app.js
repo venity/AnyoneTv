@@ -1458,7 +1458,7 @@ function renderHead() {
   // Settings is in the Profile menu
   renderDropdown();
   $('l-profile').className = 'tab profile-tab' + (sel === -1 && headIdx === 4 ? ' focus' : '');
-  $('l-gear').className = 'hbtn' + (sel === -1 && headIdx === 6 ? ' focus' : '');
+  $('l-gear').className = 'hbtn' + (sel === -1 && headIdx === 6 ? ' focus' : '') + (updBadge() ? ' upd' : '');
   $('l-exit').className = 'hbtn hbtn-exit' + (sel === -1 && headIdx === 7 ? ' focus' : '');
   var ap = activeProfile();
   $('tb-av').textContent = (ap.name || '?').charAt(0).toUpperCase();
@@ -1970,6 +1970,7 @@ function showLogin(msg) {
   $('lg-pass').value = '';
   renderLoginLang();
   setFocus('login', $('lg-user').value ? 1 : 0);
+  confirmVersion();
   // no saved device ID: signing in takes a new device slot of the account
   $('lg-newdev').style.display = 'none';
   api('/api/status').then(function (st) { $('lg-newdev').style.display = st.newDevice ? '' : 'none'; }).catch(function () {});
@@ -2052,7 +2053,119 @@ function pinResetPress() {
   renderSettings();
   toast(T('A gyerekprofil PIN-kódja törölve. Következő megnyitáskor újat kell megadni.'), true, 4000);
 }
-function settingsMaxRow() { return kidsMode() ? 4 : 5; }
+function settingsMaxRow() { return kidsMode() ? 4 : updButton() ? UPD_ROW : 5; }
+
+// ---------- newer version (looked up on GitHub by the service; installed only when asked) ----------
+/** Is there no further choice in the focused Settings row to the right? */
+function setAtEnd() {
+  if (setRow < 0 || setRow >= 4) return true;          // single button rows
+  var at = [langIdx(), qualityIdx(), subSizeIdx, subBgIdx][setRow], n = [LANGS, QUALITIES, SUB_SIZES, SUB_BGS][setRow].length;
+  return at >= n - 1;
+}
+var UPD_ROW = 6;                       // Settings row of the update button
+var appVersion = '', updLatest = false;  // the version in use; is it the newest one
+var updInfo = null, updMsg = '', updBusy = false, updConfirmed = false;
+function verNum(v) { return String(v || '').split('.').reduce(function (a, n) { return a * 1000 + (parseInt(n, 10) || 0); }, 0); }
+function checkUpdate() {
+  api('/api/update').then(function (r) {
+    if (!r) return;
+    appVersion = r.current || appVersion;
+    updLatest = !!r.version && verNum(r.version) <= verNum(r.current);
+    if (!r.version || updLatest) { if (mode === 'settings') renderSettings(); return; }
+    updInfo = r;
+    if (mode === 'settings') { markUpdSeen(); renderSettings(); }
+    renderHead();
+  }).catch(function () {});
+}
+function updSeen() { try { return localStorage.getItem('updSeen'); } catch (e) { return null; } }
+function markUpdSeen() {
+  if (!updInfo) return;
+  try { localStorage.setItem('updSeen', updInfo.version); } catch (e) {}
+  renderHead();
+}
+/** The ! on the gear: until Settings has been opened once for this version. */
+function updBadge() { return !!updInfo && !kidsMode() && updSeen() !== updInfo.version; }
+function updButton() { return !!updInfo && !updInfo.needIpk && !kidsMode(); }
+function startUpdate() {
+  if (!updButton() || updBusy) return;
+  updBusy = true; updMsg = T('Letöltés…');
+  renderSettings();
+  postJson('/api/update/install').then(function () {
+    updMsg = T('Kész, az app újraindul…');
+    renderSettings();
+    setTimeout(function () { stopStream(); location.reload(); }, 1200);   // boot.js starts the new version
+  }, function (e) { updBusy = false; updMsg = T('Nem sikerült: ') + T(e.message); renderSettings(); });
+}
+/** A first screen is up: the service keeps this version (one that never gets here is dropped after two starts). */
+function confirmVersion() {
+  if (updConfirmed || !IS_TV) return;
+  updConfirmed = true;
+  postJson('/api/update/ok').catch(function () { updConfirmed = false; });
+}
+// the question before updating: what is new (the release's description on GitHub), Yes / No
+var updAsk = null;                     // 'yes' | 'no': the focused button while the question is open
+function openUpdAsk() {
+  if (!updButton() || updBusy) return;
+  updAsk = 'yes';
+  $('ud-title').textContent = T('Újdonságok: ') + updInfo.version;
+  $('ud-notes').textContent = T('Betöltés…');
+  $('ud-notes').scrollTop = 0;
+  show('upd', true);
+  renderUpdAsk();
+  api('/api/update/notes').then(function (r) { showNotes(r.text); }, function () { showNotes(''); });
+}
+function closeUpdAsk() { updAsk = null; show('upd', false); }
+function renderUpdAsk() {
+  $('ud-yes').className = 'ud-btn' + (updAsk === 'yes' ? ' focus' : '');
+  $('ud-no').className = 'ud-btn' + (updAsk === 'no' ? ' focus' : '');
+  var n = $('ud-notes');
+  n.className = n.scrollTop + n.clientHeight < n.scrollHeight - 4 ? 'more' : '';
+}
+function scrollNotes(d) { $('ud-notes').scrollTop += d * $('ud-notes').clientHeight * 0.6; renderUpdAsk(); }
+function answerUpdAsk(yes) { closeUpdAsk(); if (yes) startUpdate(); }
+/** The notes are Hungarian first, then English after a line "Eng:"; the simple Markdown in them becomes elements. */
+function showNotes(text) {
+  if (!updAsk) return;
+  var parts = String(text).replace(/\r/g, '').split(/^[ \t]*\**Eng:?\**:?[ \t]*$/im);
+  var box = $('ud-notes');
+  box.textContent = '';
+  (LANG === 'en' && parts[1] ? parts[1] : parts[0]).split('\n').forEach(function (line) {
+    line = line.trim().replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+    if (!line) return;
+    var li = /^[-*+]\s+(.*)/.exec(line), h = /^#+\s+(.*)/.exec(line) || /^\*\*([^*]+)\*\*:?$/.exec(line);
+    var p = document.createElement('p');
+    p.className = li ? 'li' : h ? 'h' : '';
+    (li ? li[1] : h ? h[1] : line).split('**').forEach(function (t, i) {
+      if (t) p.appendChild(i % 2 ? document.createElement('b') : document.createTextNode(t));
+      if (t && i % 2) p.lastChild.textContent = t;
+    });
+    box.appendChild(p);
+  });
+  if (!box.firstChild) box.textContent = T('Az újdonságok leírása most nem tölthető le.');
+  renderUpdAsk();
+}
+$('ud-yes').onclick = function () { answerUpdAsk(true); };
+$('ud-no').onclick = function () { answerUpdAsk(false); };
+$('ud-yes').onmouseenter = function () { updAsk = 'yes'; renderUpdAsk(); };
+$('ud-no').onmouseenter = function () { updAsk = 'no'; renderUpdAsk(); };
+$('ud-notes').addEventListener('wheel', function (e) { wheelStep(e, scrollNotes); }, { passive: false });
+function renderUpdate() {
+  var on = !!updInfo && !kidsMode();
+  var s = $('s-upd-s'), btn = updButton() && !updBusy;
+  $('s-upd').style.display = appVersion ? '' : 'none';
+  $('s-upd').className = on ? 'new' : '';
+  $('s-upd-t').textContent = on ? T('Új verzió: ') + updInfo.version : T('Verzió: ') + appVersion;
+  s.textContent = '';
+  if (on && updMsg) s.textContent = updMsg;
+  else if (on && updInfo.needIpk) {
+    s.appendChild(document.createTextNode(T('Letöltés: ')));
+    var b = document.createElement('b'); b.textContent = 'github.com/venity/AnyoneTv'; s.appendChild(b);
+    s.appendChild(document.createTextNode(T(', telepítés a webOS Dev Managerrel.')));
+  } else if (on) s.textContent = T('Jelenlegi verzió: ') + appVersion;
+  $('s-upd-ok').style.display = !on && updLatest ? '' : 'none';
+  $('s-upd-btn').style.display = btn ? '' : 'none';
+  $('s-upd-btn').className = setRow === UPD_ROW ? 'focus' : '';
+}
 function fullAtStart() { try { return localStorage.getItem('fullAtStart') === '1'; } catch (e) { return false; } }
 function toggleFullAtStart() {
   try { localStorage.setItem('fullAtStart', fullAtStart() ? '0' : '1'); } catch (e) {}
@@ -2072,6 +2185,7 @@ function renderSettings() {
   $('s-full').className = 's-opt' + (fullAtStart() ? ' on' : '') + (setRow === 4 ? ' focus' : '');
   $('s-full').textContent = T(fullAtStart() ? 'Be' : 'Ki');
   $('s-back').className = 's-back' + (setRow === -1 ? ' focus' : '');
+  renderUpdate();
   // the sample is proportional to the real TV picture: subtitles scale with the screen width, here with the preview width
   var sm = $('s-sample');
   var pw = sm.parentNode.clientWidth || window.innerWidth * 0.5;
@@ -2097,6 +2211,7 @@ function openSettings() {
   settingsFromProfile = false;
   mode = 'settings';
   setRow = 1;
+  markUpdSeen();   // the ! on the gear goes away
   show('settings', true);
   renderSettings();
 }
@@ -2109,6 +2224,7 @@ function closeSettings() {
 $('l-settings').onclick = openSettings;
 $('s-back').onclick = closeSettings;
 $('s-full').onclick = function () { setRow = 4; toggleFullAtStart(); };
+$('s-upd-btn').onclick = function () { setRow = UPD_ROW; renderSettings(); openUpdAsk(); };
 $('s-back').onmouseenter = function () { if (mode === 'settings') { setRow = -1; renderSettings(); } };
 
 // ---------- language ----------
@@ -2266,7 +2382,7 @@ function switchProfile(p) {
 function afterLogin() {
   return loadProfiles().then(function (l) {
     if (kidsLocal()) startApp();                       // closed in the kids profile: start there
-    else if (l.length > 1 && !profileId) { startFull = false; showProfiles(); }
+    else if (l.length > 1 && !profileId) { startFull = false; showProfiles(); confirmVersion(); }
     else {
       var own = l.filter(function (p) { return !p.local; });   // the TV-only Kids profile is always in the list
       if (own.length === 1 && !profileName) profileName = own[0].name;
@@ -2317,15 +2433,28 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     return;
   }
+  if (updAsk) {
+    if (k === KEY.LEFT || k === KEY.RIGHT) { updAsk = k === KEY.LEFT ? 'yes' : 'no'; renderUpdAsk(); }
+    else if (k === KEY.UP || k === KEY.DOWN) scrollNotes(k === KEY.UP ? -1 : 1);
+    else if (k === KEY.OK) answerUpdAsk(updAsk === 'yes');
+    else if (isBack) closeUpdAsk();
+    else return;
+    e.preventDefault();
+    return;
+  }
   if (mode === 'settings') {
     if (k === KEY.UP || k === KEY.DOWN) {
       pinResetAsk = false;
       setRow = Math.max(-1, Math.min(settingsMaxRow(), setRow + (k === KEY.UP ? -1 : 1)));
       renderSettings();
     }
-    else if ((setRow === -1 || setRow >= 4) && (k === KEY.LEFT || k === KEY.RIGHT)) { /* single button rows */ }
+    else if (k === KEY.LEFT && (setRow === -1 || setRow >= 4)) { /* single button rows */ }
+    else if (k === KEY.RIGHT && setAtEnd()) {                                     // past the last choice: the Update button
+      if (updButton()) { pinResetAsk = false; setRow = UPD_ROW; renderSettings(); }
+    }
     else if (setRow === 4 && k === KEY.OK) toggleFullAtStart();
     else if (setRow === 5 && k === KEY.OK) pinResetPress();
+    else if (setRow === UPD_ROW && k === KEY.OK) openUpdAsk();
     else if (k === KEY.LEFT || k === KEY.RIGHT) {
       var d = k === KEY.LEFT ? -1 : 1;
       if (setRow === 0) { var li = langIdx() + d; if (li >= 0 && li < LANGS.length) setLang(LANGS[li].id); }
@@ -2415,6 +2544,7 @@ function startApp() {
     // always start on the All channels tab
     openBrowse('all');
     hideSplash();
+    confirmVersion();
     // the last watched channel starts small in the list, or full screen if that is set in Settings
     if (cur >= 0 && startFull) openPlayer(cur);
     else if (cur >= 0 && !streamOn) startStream(cur);
@@ -2424,6 +2554,8 @@ function startApp() {
       timersStarted = true;
       setInterval(function () { if (mode === 'browse' || mode === 'player' || mode === 'guide') loadEpg(); }, 5 * 60 * 1000);
       setInterval(function () { if (mode === 'browse') tickList(); }, 60 * 1000);
+      checkUpdate();
+      setInterval(checkUpdate, 3600 * 1000);   // the service asks GitHub only once a day
     }
   }).catch(function (e) {
     if (e.needLogin) return;

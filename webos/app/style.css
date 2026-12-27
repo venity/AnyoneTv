@@ -688,3 +688,37 @@ body.browse .l-head { padding-right: 0; }
 #g-choose .gc-btn.focus { background: #00a4b2; color: #fff; box-shadow: 0 0 0 .22vw #fff; }
 #g-choose .gc-btn.focus .gc-dot { background: #fff; }
 #g-choose .gc-hint { color: #6f7a90; font-size: .8em; margin-top: 1.4vw; }
+/* update available: badge on the gear, row in Settings */
+#l-gear { position: relative; }
+#l-gear .badge { display: none; position: absolute; top: -.15vw; right: -.15vw; width: 1.15vw; height: 1.15vw; border-radius: 50%;
+  background: #e8a33d; color: #000; font-weight: 800; font-size: .8vw; line-height: 1; align-items: center; justify-content: center; box-shadow: 0 0 0 .18vw #000; }
+#l-gear.upd .badge { display: flex; }
+/* Settings, under the preview: the version in use; with a newer one also the Update button */
+#s-upd { display: flex; align-items: center; justify-content: space-between; margin-top: 1vw; padding: .9vw 1.2vw; min-height: 4.6vw; box-sizing: border-box;
+  border-radius: .8vw; background: rgba(255,255,255,.05); }
+#s-upd .u-txt { min-width: 0; }
+#s-upd-t { font-size: .95em; font-weight: 700; color: #e6eaf2; }
+#s-upd-s { color: #8a93a6; font-size: .72em; margin-top: .2vw; line-height: 1.35; }
+#s-upd-s:empty { display: none; }
+#s-upd-s b { color: #c9d1e2; font-weight: 600; }
+#s-upd.new #s-upd-t::before { content: ""; display: inline-block; width: .6vw; height: .6vw; border-radius: 50%; background: #e8a33d; margin-right: .6vw; vertical-align: .12em; }
+#s-upd-btn { flex: none; margin-left: 1.2vw; padding: .5em 1.3em; border-radius: 2em; background: rgba(255,255,255,.12); color: #fff; font-weight: 700; font-size: .9em; cursor: pointer; }
+#s-upd-btn.focus { background: #00a4b2; color: #fff; box-shadow: 0 0 0 .22vw #fff; }
+#s-upd-ok { flex: none; display: inline-flex; align-items: center; color: #00a4b2; font-size: .8em; font-weight: 600; }
+#s-upd-ok svg { width: 1.2vw; height: 1.2vw; margin-right: .4vw; }
+/* the question before updating, with the release notes */
+#upd { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 31; display: flex; align-items: center; justify-content: center; background: rgba(5,7,12,.75); }
+#upd.hidden { display: none; }
+#upd .ud-box { width: 52vw; max-height: 80vh; box-sizing: border-box; display: flex; flex-direction: column; background: #151a24; border: 1px solid #2a3142; border-radius: 1.2vw; padding: 2vw 2.4vw 1.8vw; box-shadow: 0 1vw 3vw rgba(0,0,0,.6); }
+#ud-title { font-size: 1.5em; font-weight: 700; margin-bottom: 1vw; }
+#ud-notes { flex: 0 1 auto; min-height: 5vw; overflow: hidden; color: #c9d1e2; font-size: .9em; line-height: 1.45; }
+#ud-notes.more { -webkit-mask-image: linear-gradient(#000 82%, transparent); }
+#ud-notes p { margin: 0 0 .7vw; }
+#ud-notes .h { font-weight: 700; color: #fff; margin-top: .4vw; }
+#ud-notes .li { position: relative; padding-left: 1.4vw; margin-bottom: .55vw; }
+#ud-notes .li::before { content: ""; position: absolute; left: .3vw; top: .6em; width: .4vw; height: .4vw; border-radius: 50%; background: #00a4b2; }
+#ud-notes b { color: #fff; }
+#upd .ud-foot { display: flex; align-items: center; margin-top: 1.4vw; padding-top: 1.4vw; border-top: 1px solid #2a3142; }
+#upd .ud-q { flex: 1; font-weight: 700; font-size: 1.1em; }
+#upd .ud-btn { min-width: 6vw; box-sizing: border-box; margin-left: 1vw; padding: .6vw 1.8vw; border-radius: 2vw; background: #2a3142; font-weight: 700; text-align: center; cursor: pointer; }
+#upd .ud-btn.focus { background: #00a4b2; color: #fff; box-shadow: 0 0 0 .22vw #fff; }

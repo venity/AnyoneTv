@@ -56,6 +56,7 @@ var EN = {
   'OK: nézés · ◀ balra: kedvenc · ▶ jobbra: részletek': 'OK: watch · ◀ left: favourite · ▶ right: details',
   '▲ ▼ választás · OK: váltás · ◀ ▶ bezárás': '▲ ▼ select · OK: switch · ◀ ▶ close',
   '◀ ▶ tekerés': '◀ ▶ seek',
+  'OK: ugrás ide': 'OK: jump here',
   'Még nincs kedvenc csatornád.': 'You have no favourite channels yet.',
   'Nincs {0}. csatorna': 'There is no channel {0}',
   'Betöltés…': 'Loading…',
@@ -145,6 +146,11 @@ var EN = {
   'Nem hivatalos alkalmazás, a OneTV-vel / One Magyarország Zrt.-vel nem áll kapcsolatban. Csak saját, érvényes előfizetéssel használható.':
     'Unofficial app, not affiliated with OneTV / One Magyarország Zrt. Use only with your own valid subscription.',
   'A védjegyek és logók a jogtulajdonosaiké.': 'Trademarks and logos belong to their respective owners.',
+  'Elejétől': 'From start',
+  'A műsor elejétől': 'From the start of the programme',
+  'Élőben': 'Live',
+  'Az elejétől': 'From the start',
+  '◀ ▶ választás · OK · Vissza: mégse': '◀ ▶ choose · OK · Back: cancel',
   // languages (audio tracks)
   'Magyar': 'Hungarian', 'Eredeti nyelv': 'Original language', 'Angol': 'English', 'Német': 'German',
   'Francia': 'French', 'Ukrán': 'Ukrainian', 'Narrált (hangos leírás)': 'Narrated (audio description)',

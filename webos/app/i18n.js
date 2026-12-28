@@ -157,7 +157,6 @@ var EN = {
   'Verzió: ': 'Version: ',
   'Igen': 'Yes',
   'Nem': 'No',
-  'Naprakész': 'Up to date',
   'Újdonságok: ': "What's new: ",
   'Frissíted most?': 'Update now?',
   'Az újdonságok leírása most nem tölthető le.': 'The release notes cannot be loaded right now.',

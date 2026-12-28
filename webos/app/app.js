@@ -2063,15 +2063,14 @@ function setAtEnd() {
   return at >= n - 1;
 }
 var UPD_ROW = 6;                       // Settings row of the update button
-var appVersion = '', updLatest = false;  // the version in use; is it the newest one
+var appVersion = '';                    // the version in use
 var updInfo = null, updMsg = '', updBusy = false, updConfirmed = false;
 function verNum(v) { return String(v || '').split('.').reduce(function (a, n) { return a * 1000 + (parseInt(n, 10) || 0); }, 0); }
 function checkUpdate() {
   api('/api/update').then(function (r) {
     if (!r) return;
     appVersion = r.current || appVersion;
-    updLatest = !!r.version && verNum(r.version) <= verNum(r.current);
-    if (!r.version || updLatest || updSkipped() === r.version) { if (mode === 'settings') renderSettings(); return; }
+    if (!r.version || verNum(r.version) <= verNum(r.current) || updSkipped() === r.version) { if (mode === 'settings') renderSettings(); return; }
     updInfo = r;
     if (mode === 'settings') { markUpdSeen(); renderSettings(); }
     renderHead();
@@ -2170,7 +2169,6 @@ function renderUpdate() {
   if (on && updMsg) s.textContent = updMsg;
   else if (on && updInfo.needIpk) s.textContent = T('Ehhez új telepítőcsomag (ipk) kell.');
   else if (on) s.textContent = T('Jelenlegi verzió: ') + appVersion;
-  $('s-upd-ok').style.display = !on && updLatest ? '' : 'none';
   $('s-upd-btn').style.display = btn ? '' : 'none';
   $('s-upd-btn').textContent = T(on && updInfo.needIpk ? 'Részletek' : 'Frissítés');
   $('s-upd-btn').className = setRow === UPD_ROW ? 'focus' : '';

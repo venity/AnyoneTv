@@ -2071,11 +2071,19 @@ function checkUpdate() {
     if (!r) return;
     appVersion = r.current || appVersion;
     updLatest = !!r.version && verNum(r.version) <= verNum(r.current);
-    if (!r.version || updLatest) { if (mode === 'settings') renderSettings(); return; }
+    if (!r.version || updLatest || updSkipped() === r.version) { if (mode === 'settings') renderSettings(); return; }
     updInfo = r;
     if (mode === 'settings') { markUpdSeen(); renderSettings(); }
     renderHead();
   }).catch(function () {});
+}
+/** The version answered with No: it is not offered again, only the next one. */
+function updSkipped() { try { return localStorage.getItem('updSkip'); } catch (e) { return null; } }
+function skipUpdate() {
+  try { localStorage.setItem('updSkip', updInfo.version); } catch (e) {}
+  updInfo = null; updMsg = '';
+  if (setRow === UPD_ROW) setRow = 0;
+  renderSettings(); renderHead();
 }
 function updSeen() { try { return localStorage.getItem('updSeen'); } catch (e) { return null; } }
 function markUpdSeen() {
@@ -2122,7 +2130,7 @@ function renderUpdAsk() {
   n.className = n.scrollTop + n.clientHeight < n.scrollHeight - 4 ? 'more' : '';
 }
 function scrollNotes(d) { $('ud-notes').scrollTop += d * $('ud-notes').clientHeight * 0.6; renderUpdAsk(); }
-function answerUpdAsk(yes) { closeUpdAsk(); if (yes) startUpdate(); }
+function answerUpdAsk(yes) { closeUpdAsk(); if (yes) startUpdate(); else skipUpdate(); }
 /** The notes are Hungarian first, then English after a line "Eng:"; the simple Markdown in them becomes elements. */
 function showNotes(text) {
   if (!updAsk) return;

@@ -2023,6 +2023,19 @@ var subSizeIdx = 1;
 var SUB_BGS = [{ n: 'Fekete', bg: 'rgba(0,0,0,.78)', sh: 'none' },
   { n: 'Átlátszó', bg: 'transparent', sh: '0 0 .12em #000, 0 0 .12em #000, .06em .06em .1em #000' }];
 var subBgIdx = 0, setRow = 0; // setRow: -1 = back button, 0 = language, 1 = quality, 2 = size, 3 = background, 4 = full screen at start, 5 = kids PIN
+var setCol = 0;                 // the focused choice in rows 0-3; only OK selects it
+/** Rows 0-3: [selected choice, number of choices, select a choice] */
+function setChoices(row) {
+  return [[langIdx(), LANGS.length, function (i) { setLang(LANGS[i].id); }],
+    [qualityIdx(), QUALITIES.length, function (i) { setQuality(QUALITIES[i].id); renderSettings(); }],
+    [subSizeIdx, SUB_SIZES.length, setSubSize],
+    [subBgIdx, SUB_BGS.length, setSubBg]][row];
+}
+/** Moves the focus to a Settings row, onto its selected choice. */
+function goSetRow(row) {
+  setRow = row;
+  setCol = row >= 0 && row < 4 ? setChoices(row)[0] : 0;
+}
 function qualityIdx() { var q = getQuality(); for (var i = 0; i < QUALITIES.length; i++) if (QUALITIES[i].id === q) return i; return 0; }
 try { var _sb = parseInt(localStorage.getItem('subBg'), 10); if (_sb >= 0 && _sb < SUB_BGS.length) subBgIdx = _sb; } catch (e) {}
 try { var _ss = parseInt(localStorage.getItem('subSize'), 10); if (_ss >= 0 && _ss < SUB_SIZES.length) subSizeIdx = _ss; } catch (e) {}
@@ -2038,9 +2051,9 @@ function renderOpts(boxId, list, cur, row, onPick) {
   box.innerHTML = '';
   list.forEach(function (o, i) {
     var b = document.createElement('span');
-    b.className = 's-opt' + (i === cur ? ' on' : '') + (i === cur && row === setRow ? ' focus' : '');
+    b.className = 's-opt' + (i === cur ? ' on' : '') + (row === setRow && i === setCol ? ' focus' : '');
     b.textContent = o.raw ? o.n : T(o.n);
-    b.onclick = function () { setRow = row; onPick(i); };
+    b.onclick = function () { setRow = row; setCol = i; onPick(i); };
     box.appendChild(b);
   });
 }
@@ -2059,8 +2072,7 @@ function settingsMaxRow() { return kidsMode() ? 4 : updButton() ? UPD_ROW : 5; }
 /** Is there no further choice in the focused Settings row to the right? */
 function setAtEnd() {
   if (setRow < 0 || setRow >= 4) return true;          // single button rows
-  var at = [langIdx(), qualityIdx(), subSizeIdx, subBgIdx][setRow], n = [LANGS, QUALITIES, SUB_SIZES, SUB_BGS][setRow].length;
-  return at >= n - 1;
+  return setCol >= setChoices(setRow)[1] - 1;
 }
 var UPD_ROW = 6;                       // Settings row of the update button
 var appVersion = '';                    // the version in use
@@ -2081,7 +2093,7 @@ function updSkipped() { try { return localStorage.getItem('updSkip'); } catch (e
 function skipUpdate() {
   try { localStorage.setItem('updSkip', updInfo.version); } catch (e) {}
   updInfo = null; updMsg = '';
-  if (setRow === UPD_ROW) setRow = 0;
+  if (setRow === UPD_ROW) goSetRow(0);
   renderSettings(); renderHead();
 }
 function updSeen() { try { return localStorage.getItem('updSeen'); } catch (e) { return null; } }
@@ -2180,8 +2192,8 @@ function toggleFullAtStart() {
 }
 function langIdx() { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === LANG) return i; return 0; }
 function renderSettings() {
-  renderOpts('s-lang', LANGS.map(function (l) { return { n: l.n, raw: true }; }), langIdx(), 0, function (i) { setLang(LANGS[i].id); });
-  renderOpts('s-quality', QUALITIES, qualityIdx(), 1, function (i) { setQuality(QUALITIES[i].id); renderSettings(); });
+  renderOpts('s-lang', LANGS.map(function (l) { return { n: l.n, raw: true }; }), langIdx(), 0, setChoices(0)[2]);
+  renderOpts('s-quality', QUALITIES, qualityIdx(), 1, setChoices(1)[2]);
   $('s-qnote').textContent = getQuality() === 'auto' ? T('A képminőség az internet sebességéhez igazodik.') : '';   // a note for Automatic only
   renderOpts('s-sizes', SUB_SIZES, subSizeIdx, 2, setSubSize);
   renderOpts('s-bgs', SUB_BGS, subBgIdx, 3, setSubBg);
@@ -2217,7 +2229,7 @@ function openSettings() {
   pinResetAsk = false;
   settingsFromProfile = false;
   mode = 'settings';
-  setRow = updButton() ? UPD_ROW : 0;   // the Update button if there is a newer version, else the first row
+  goSetRow(updButton() ? UPD_ROW : 0);   // the Update button if there is a newer version, else the first row
   markUpdSeen();   // the ! on the gear goes away
   show('settings', true);
   renderSettings();
@@ -2452,7 +2464,7 @@ document.addEventListener('keydown', function (e) {
   if (mode === 'settings') {
     if (k === KEY.UP || k === KEY.DOWN) {
       pinResetAsk = false;
-      setRow = Math.max(-1, Math.min(settingsMaxRow(), setRow + (k === KEY.UP ? -1 : 1)));
+      goSetRow(Math.max(-1, Math.min(settingsMaxRow(), setRow + (k === KEY.UP ? -1 : 1))));
       renderSettings();
     }
     else if (k === KEY.LEFT && (setRow === -1 || setRow >= 4)) { /* single button rows */ }
@@ -2463,11 +2475,10 @@ document.addEventListener('keydown', function (e) {
     else if (setRow === 5 && k === KEY.OK) pinResetPress();
     else if (setRow === UPD_ROW && k === KEY.OK) openUpdAsk();
     else if (k === KEY.LEFT || k === KEY.RIGHT) {
-      var d = k === KEY.LEFT ? -1 : 1;
-      if (setRow === 0) { var li = langIdx() + d; if (li >= 0 && li < LANGS.length) setLang(LANGS[li].id); }
-      else if (setRow === 1) { var qi = qualityIdx() + d; if (qi >= 0 && qi < QUALITIES.length) { setQuality(QUALITIES[qi].id); renderSettings(); } }
-      else if (setRow === 2) setSubSize(subSizeIdx + d); else setSubBg(subBgIdx + d);
+      setCol = Math.max(0, setCol + (k === KEY.LEFT ? -1 : 1));                   // the end of the row is handled above
+      renderSettings();
     }
+    else if (setRow >= 0 && k === KEY.OK) { if (setCol !== setChoices(setRow)[0]) setChoices(setRow)[2](setCol); }
     else if (k === KEY.OK || isBack) closeSettings();
     else return;
     e.preventDefault();

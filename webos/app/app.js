@@ -2093,9 +2093,9 @@ function markUpdSeen() {
 }
 /** The ! on the gear: until Settings has been opened once for this version. */
 function updBadge() { return !!updInfo && !kidsMode() && updSeen() !== updInfo.version; }
-function updButton() { return !!updInfo && !updInfo.needIpk && !kidsMode(); }
+function updButton() { return !!updInfo && !kidsMode(); }
 function startUpdate() {
-  if (!updButton() || updBusy) return;
+  if (!updButton() || updInfo.needIpk || updBusy) return;
   updBusy = true; updMsg = T('Letöltés…');
   renderSettings();
   postJson('/api/update/install').then(function () {
@@ -2111,11 +2111,12 @@ function confirmVersion() {
   postJson('/api/update/ok').catch(function () { updConfirmed = false; });
 }
 // the question before updating: what is new (the release's description on GitHub), Yes / No
-var updAsk = null;                     // 'yes' | 'no': the focused button while the question is open
+var updAsk = null;                     // 'yes' | 'no' | 'ok': the focused button while the question is open
 function openUpdAsk() {
   if (!updButton() || updBusy) return;
-  updAsk = 'yes';
-  $('ud-title').textContent = T('Újdonságok: ') + updInfo.version;
+  updAsk = updInfo.needIpk ? 'ok' : 'yes';               // 'ok': only where to get the .ipk, nothing to choose
+  $('upd').querySelector('.ud-box').className = 'ud-box' + (updInfo.needIpk ? ' ipk' : '');
+  $('ud-title').textContent = T(updInfo.needIpk ? 'Új verzió: ' : 'Újdonságok: ') + updInfo.version;
   $('ud-notes').textContent = T('Betöltés…');
   $('ud-notes').scrollTop = 0;
   show('upd', true);
@@ -2126,11 +2127,12 @@ function closeUpdAsk() { updAsk = null; show('upd', false); }
 function renderUpdAsk() {
   $('ud-yes').className = 'ud-btn' + (updAsk === 'yes' ? ' focus' : '');
   $('ud-no').className = 'ud-btn' + (updAsk === 'no' ? ' focus' : '');
+  $('ud-ok').className = 'ud-btn focus';
   var n = $('ud-notes');
   n.className = n.scrollTop + n.clientHeight < n.scrollHeight - 4 ? 'more' : '';
 }
 function scrollNotes(d) { $('ud-notes').scrollTop += d * $('ud-notes').clientHeight * 0.6; renderUpdAsk(); }
-function answerUpdAsk(yes) { closeUpdAsk(); if (yes) startUpdate(); else skipUpdate(); }
+function answerUpdAsk(yes) { var info = updAsk === 'ok'; closeUpdAsk(); if (info) return; if (yes) startUpdate(); else skipUpdate(); }
 /** The notes are Hungarian first, then English after a line "Eng:"; the simple Markdown in them becomes elements. */
 function showNotes(text) {
   if (!updAsk) return;
@@ -2153,6 +2155,7 @@ function showNotes(text) {
   renderUpdAsk();
 }
 $('ud-yes').onclick = function () { answerUpdAsk(true); };
+$('ud-ok').onclick = closeUpdAsk;
 $('ud-no').onclick = function () { answerUpdAsk(false); };
 $('ud-yes').onmouseenter = function () { updAsk = 'yes'; renderUpdAsk(); };
 $('ud-no').onmouseenter = function () { updAsk = 'no'; renderUpdAsk(); };
@@ -2165,13 +2168,11 @@ function renderUpdate() {
   $('s-upd-t').textContent = on ? T('Új verzió: ') + updInfo.version : T('Verzió: ') + appVersion;
   s.textContent = '';
   if (on && updMsg) s.textContent = updMsg;
-  else if (on && updInfo.needIpk) {
-    s.appendChild(document.createTextNode(T('Letöltés: ')));
-    var b = document.createElement('b'); b.textContent = 'github.com/venity/AnyoneTv'; s.appendChild(b);
-    s.appendChild(document.createTextNode(T(', telepítés a webOS Dev Managerrel.')));
-  } else if (on) s.textContent = T('Jelenlegi verzió: ') + appVersion;
+  else if (on && updInfo.needIpk) s.textContent = T('Ehhez új telepítőcsomag (ipk) kell.');
+  else if (on) s.textContent = T('Jelenlegi verzió: ') + appVersion;
   $('s-upd-ok').style.display = !on && updLatest ? '' : 'none';
   $('s-upd-btn').style.display = btn ? '' : 'none';
+  $('s-upd-btn').textContent = T(on && updInfo.needIpk ? 'Részletek' : 'Frissítés');
   $('s-upd-btn').className = setRow === UPD_ROW ? 'focus' : '';
 }
 function fullAtStart() { try { return localStorage.getItem('fullAtStart') === '1'; } catch (e) { return false; } }
@@ -2442,7 +2443,7 @@ document.addEventListener('keydown', function (e) {
     return;
   }
   if (updAsk) {
-    if (k === KEY.LEFT || k === KEY.RIGHT) { updAsk = k === KEY.LEFT ? 'yes' : 'no'; renderUpdAsk(); }
+    if (k === KEY.LEFT || k === KEY.RIGHT) { if (updAsk !== 'ok') { updAsk = k === KEY.LEFT ? 'yes' : 'no'; renderUpdAsk(); } }
     else if (k === KEY.UP || k === KEY.DOWN) scrollNotes(k === KEY.UP ? -1 : 1);
     else if (k === KEY.OK) answerUpdAsk(updAsk === 'yes');
     else if (isBack) closeUpdAsk();

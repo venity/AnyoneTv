@@ -722,3 +722,11 @@ body.browse .l-head { padding-right: 0; }
 #upd .ud-q { flex: 1; font-weight: 700; font-size: 1.1em; }
 #upd .ud-btn { min-width: 6vw; box-sizing: border-box; margin-left: 1vw; padding: .6vw 1.8vw; border-radius: 2vw; background: #2a3142; font-weight: 700; text-align: center; cursor: pointer; }
 #upd .ud-btn.focus { background: #00a4b2; color: #fff; box-shadow: 0 0 0 .22vw #fff; }
+/* the same window when a new .ipk is needed: where to get it, one button */
+#upd .ud-ipk, #ud-ok { display: none; }
+#upd .ipk .ud-ipk { display: block; flex: none; font-size: .9em; line-height: 1.45; color: #c9d1e2; }
+#upd .ipk #ud-ok { display: block; }
+#upd .ipk #ud-yes, #upd .ipk #ud-no { display: none; }
+#upd .ipk .ud-q { visibility: hidden; }
+#upd .ud-get em { font-style: normal; font-weight: 700; color: #fff; }
+#upd .ud-new { margin: 1.3vw 0 .5vw; font-size: .8em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #00a4b2; }

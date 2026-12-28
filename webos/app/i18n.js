@@ -132,6 +132,11 @@ var EN = {
   'Profil betöltése…': 'Loading profile…',
   'Nem sikerült a profilváltás: ': 'Could not switch profile: ',
   // settings
+  'Megjelenés': 'Appearance',
+  'Alap': 'Standard',
+  'Nagy kontraszt': 'High contrast',
+  'Szövegméret': 'Text size',
+  'Normál': 'Normal',
   'Felirat mérete': 'Subtitle size',
   'Felirat háttere': 'Subtitle background',
   'Kicsi': 'Small',

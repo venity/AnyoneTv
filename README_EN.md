@@ -149,15 +149,15 @@ At the right end of the tab row:
 
 ## Settings
 
-The arrow keys move and **OK** chooses: nothing changes until you press it. Back closes it. The channel list stays visible beside
-the Settings, so you see at once what a new look is like.
+The arrow keys move and **OK** chooses: nothing changes until you press it. Back closes it. The small
+picture shows at once what the chosen look is like: the channel list on the left, a sample subtitle beside it.
 
 - **Appearance**: Standard or High contrast (yellow and white on black)
-- **Text size**: Normal or Large. With large text the settings are in one column and the subtitle sample is not shown.
+- **Text size**: Normal or Large. With large text the settings are in one scrolling column.
 - **Quality** for all channels: Automatic / Best / Good / Low
 - **Full screen at start** and **Kids profile PIN**
 - **Language**: Hungarian or English (also with the flags on the sign-in screen)
-- **Subtitle size** and **background**, with a sample picture above them
+- **Subtitle size** and **background**
 - Version number and [updates](#updating)
 
 High contrast with large text:

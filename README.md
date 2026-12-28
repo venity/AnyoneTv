@@ -148,15 +148,15 @@ A fülek sorának jobb végén:
 
 ## Beállítások
 
-A nyilakkal mozogsz, és az **OK** választ: amíg nem nyomod meg, semmi nem változik. A Vissza gomb bezárja. Közben a csatornalista
-is látszik mellette, így rögtön látod, hogyan néz ki az új kinézet.
+A nyilakkal mozogsz, és az **OK** választ: amíg nem nyomod meg, semmi nem változik. A Vissza gomb bezárja. A kisképen
+rögtön látod, milyen a választott kinézet: balra a csatornalista, mellette egy mintafelirat.
 
 - **Megjelenés**: Alap vagy Nagy kontraszt (sárga és fehér a feketén)
-- **Szövegméret**: Normál vagy Nagy. Nagy szövegnél a beállítások egy oszlopban vannak, és a felirat mintaképe nem látszik.
+- **Szövegméret**: Normál vagy Nagy. Nagy szövegnél a beállítások egy görgethető oszlopban vannak.
 - **Minőség** minden csatornára: Automatikus / Legjobb / Jó / Gyenge
 - **Induláskor teljes képernyő** és **Gyerekprofil PIN-kód**
 - **Nyelv**: magyar vagy angol (a bejelentkezésnél a zászlókkal is átváltható)
-- **Felirat mérete** és **háttere**, felettük mintaképpel
+- **Felirat mérete** és **háttere**
 - Verziószám és [frissítés](#frissítés)
 
 Nagy kontraszt nagy szöveggel:

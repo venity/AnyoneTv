@@ -25,6 +25,7 @@ One Magyarország Zrt. Please read the [Disclaimer](DISCLAIMER.md) before using 
 - Hungarian and English user interface
 - LG Magic Remote support (pointer, scroll wheel)
 - Automatic reconnect when the stream or the network drops
+- Updates from the app, at the press of a button ([details](#updating))
 
 | Player | Side channel list | Settings |
 |---|---|---|
@@ -68,7 +69,7 @@ and install it.
 
 ### 4. Install the app
 
-1. Download the `AnyoneTV_<version>.ipk` file.
+1. Download the `AnyoneTV_<version>.ipk` file from the [latest release](https://github.com/venity/AnyoneTv/releases/latest).
 2. In Dev Manager, open the **Apps** tab and click **Install** (or drag the `.ipk` file onto the window).
 3. Anyone TV now appears among the apps on your TV.
 
@@ -83,8 +84,24 @@ One TV e-mail address and password. Your login details are stored only on your T
 
 In Developer Mode the TV keeps developer apps only for a limited time. Open the Developer Mode app now and then
 and press **Extend** next to *Remain Session*, otherwise the app is removed when the session expires.
-The Key Server switches off after every restart; you only need it to install or update the app.
+The Key Server switches off after every restart; you only need it to install an `.ipk`, not for updates from the app.
 Rooted TVs (Homebrew Channel) have no such limit.
+
+## Updating
+
+**From 0.1.8 or older:** the app has a new ID since 1.0.0 (`io.github.venity.anyonetv`), so the TV sees it as a different app.
+Delete the old Anyone TV first and install the new one after that, because the two do not work well side by side.
+You will need to sign in again, and the settings start from their defaults.
+
+**From 1.0.0 on** the app updates itself, without a computer:
+
+- It looks for a new version on GitHub at every start. If there is one, an orange **!** appears on the gear.
+- In **Settings**, the **Update** button shows what's new. Nothing is installed on its own: **Yes** downloads the new version and
+  restarts into it. **No** means this version is not offered again, only the next one.
+- Every update contains the whole app, so you can safely skip versions.
+- If the new version does not start properly, the app goes back to the previous one.
+- Now and then a new `.ipk` is needed. The button is then called **Details**, and the app tells you where to download it. Install it
+  over the existing app as in step 4 above.
 
 ## Using the app
 
@@ -125,7 +142,7 @@ At the right end of the tab row:
   with ◀ / ▶ and press OK to switch; ▼ reaches **Sign out**, under it you see which account is signed in;
   Back returns to the list
 - the **gear** opens the **Settings** (language, quality for all channels: Automatic / Best / Good / Low, subtitle size
-  and background, full screen at start, Kids profile PIN)
+  and background, full screen at start, Kids profile PIN, version number and [updates](#updating))
 - the **Exit** button (red when selected) closes the app
 
 ![Who's watching?](docs/images/profiles.png)
@@ -157,6 +174,9 @@ Requirements: Node.js 18+ and the webOS CLI (`npm install -g @webos-tools/cli`).
 `--my` additionally puts the device ID from `.onetv-session.json` into the package (`AnyoneTV_<version>_my.ipk`),
 so your own TV does not take a new device slot on your One TV account. Never share such a package.
 
+The build also creates the files for the in-app update (`dist/update.json` and `dist/update-<version>.json.gz`). Upload both to the
+GitHub release next to the `.ipk`, and use the plain version number as the release tag (e.g. `1.0.0`), otherwise the TVs do not find it.
+
 The CDN sends an incomplete certificate chain; the missing public intermediate certificate is in `certs/`
 (refresh it with `bash scripts/fetch-intermediate.sh <host>` if needed).
 
@@ -164,7 +184,7 @@ Project layout:
 
 - `webos/app/` – the TV app (UI; Shaka Player 5.3.8, Apache-2.0, in `lib/`; translations in `i18n.js`)
 - `webos/service/` – webOS JS service; runs `core.cjs` (One TV API, programme guide, Widevine licensing,
-  media proxy) on 127.0.0.1:47800 on the TV
+  media proxy) on 127.0.0.1:47800 on the TV; updates from the app: `update.js`
 - `webos/brand/anyone/` – logos
 - `scripts/` – build scripts
 

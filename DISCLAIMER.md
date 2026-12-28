@@ -14,6 +14,8 @@ any of its affiliates, LG Electronics, Nagra/Kudelski or any broadcaster.
 - It **does not share or redistribute** streams to other devices or people.
 - It **does not host or provide any content**; everything is streamed directly from One TV's servers.
 - Login details are stored only on the user's own TV and are sent only to One TV's servers.
+- At start the app asks GitHub whether there is a newer version. No account or device data is sent with it, and updates are
+  installed only when the user asks for it.
 
 ## Source code
 

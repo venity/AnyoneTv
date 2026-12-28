@@ -25,6 +25,7 @@ Használat előtt olvasd el a [jogi nyilatkozatot](DISCLAIMER.md) (angolul).
 - Magyar és angol kezelőfelület
 - LG Magic Remote támogatás (mutató, görgő)
 - Automatikus újracsatlakozás, ha megszakad az adás vagy a hálózat
+- Frissítés az appból, gombnyomásra ([részletek](#frissítés))
 
 | Lejátszás | Oldalsó csatornalista | Beállítások |
 |---|---|---|
@@ -68,7 +69,7 @@ Töltsd le a [webOS Dev Manager letöltési oldaláról](https://github.com/webo
 
 ### 4. Az app telepítése
 
-1. Töltsd le az `AnyoneTV_<verzió>.ipk` fájlt.
+1. Töltsd le az `AnyoneTV_<verzió>.ipk` fájlt a [legújabb kiadásból](https://github.com/venity/AnyoneTv/releases/latest).
 2. A Dev Managerben nyisd meg az **Apps** fület, és kattints az **Install** gombra (vagy húzd az `.ipk` fájlt az ablakba).
 3. Az Anyone TV megjelenik a tévé appjai között.
 
@@ -83,8 +84,24 @@ e-mail címeddel és jelszavaddal. A belépési adatok csak a tévéden tároló
 
 Developer Mode-ban a tévé csak korlátozott ideig tartja meg a fejlesztői appokat. Időnként nyisd meg a
 Developer Mode appot, és nyomd meg az **Extend** gombot a *Remain Session* mellett, különben a munkamenet
-lejártakor az app törlődik. A Key Server minden újraindításkor kikapcsol; csak telepítéshez és frissítéshez kell.
+lejártakor az app törlődik. A Key Server minden újraindításkor kikapcsol; csak `.ipk` telepítéséhez kell, az appból indított frissítéshez nem.
 Rootolt tévén (Homebrew Channel) nincs ilyen korlát.
+
+## Frissítés
+
+**0.1.8-ról vagy régebbiről:** az 1.0.0-val az app új azonosítót kapott (`io.github.venity.anyonetv`), ezért a tévé másik
+appnak látja. Előbb töröld a régi Anyone TV-t, és csak utána telepítsd az újat, mert a kettő egymás mellett nem működik jól.
+Utána újra be kell jelentkezni, és a beállítások alapról indulnak.
+
+**1.0.0-tól** az app magát frissíti, számítógép nélkül:
+
+- Minden indításkor megnézi a GitHubon, van-e új verzió. Ha van, a fogaskeréken egy narancssárga **!** jelenik meg.
+- A **Beállításokban** a **Frissítés** gomb megmutatja az újdonságokat. Magától semmit nem telepít: **Igen**-re letölti az új
+  verziót, és újraindul vele. **Nem**-re ezt a verziót többet nem ajánlja fel, csak a következőt.
+- Minden frissítés a teljes appot tartalmazza, így nyugodtan kihagyhatsz verziókat.
+- Ha az új verzió nem indul el rendesen, az app visszaáll az előzőre.
+- Ritkán új `.ipk` is kell. Ilyenkor a gomb neve **Részletek**, és az app kiírja, hol tölthető le. Telepítsd a meglévőre a fenti
+  4. lépés szerint.
 
 ## Használat
 
@@ -124,7 +141,7 @@ A fülek sorának jobb végén:
 - a **profil gomb** (az aktív profil képe és neve) a „Ki nézi?” képernyőt nyitja: ◀ / ▶ választ, OK-ra átvált;
   ▼-ra érhető el a **Kijelentkezés**, alatta látszik, melyik fiókkal vagy bejelentkezve; a Vissza visszavisz a listára
 - a **fogaskerék** a **Beállításokat** nyitja (nyelv, minőség minden csatornára: Automatikus / Legjobb / Jó / Gyenge,
-  feliratméret és -háttér, induláskor teljes képernyő, gyerekprofil PIN-kód)
+  feliratméret és -háttér, induláskor teljes képernyő, gyerekprofil PIN-kód, verziószám és [frissítés](#frissítés))
 - a **Kilépés** gomb (kijelölve piros) bezárja az appot
 
 ![Ki nézi?](docs/images/profiles.png)
@@ -157,6 +174,9 @@ Kell hozzá: Node.js 18+ és a webOS CLI (`npm install -g @webos-tools/cli`).
 A `--my` kapcsoló a `.onetv-session.json`-ban lévő eszköz ID-t is beleteszi a csomagba (`AnyoneTV_<verzió>_my.ipk`),
 így a saját tévéd nem foglal új eszközhelyet a OneTV-fiókodban. Ezt a csomagot soha ne add tovább.
 
+A build a frissítés fájljait is elkészíti (`dist/update.json` és `dist/update-<verzió>.json.gz`). A GitHub-kiadáshoz az `.ipk`
+mellé ezt a kettőt is fel kell tölteni, a kiadás tagje pedig maga a verziószám (pl. `1.0.0`), különben a tévék nem találják meg.
+
 A CDN hiányos tanúsítványláncot küld; a hiányzó, nyilvános köztes tanúsítvány a `certs/` mappában van
 (szükség esetén frissíthető: `bash scripts/fetch-intermediate.sh <hoszt>`).
 
@@ -164,7 +184,7 @@ A projekt felépítése:
 
 - `webos/app/` – a tévés app (felület; Shaka Player 5.3.8, Apache-2.0, a `lib/` mappában; fordítások: `i18n.js`)
 - `webos/service/` – webOS JS service; a tévén a 127.0.0.1:47800 porton futtatja a `core.cjs`-t
-  (OneTV API, műsorújság, Widevine licenc, média proxy)
+  (OneTV API, műsorújság, Widevine licenc, média proxy); az appból indított frissítés: `update.js`
 - `webos/brand/anyone/` – logók
 - `scripts/` – build scriptek
 

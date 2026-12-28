@@ -168,14 +168,14 @@ nem változtat. Első megnyitáskor egy 4 jegyű PIN-kódot kell megadni.
 
 Kell hozzá: Node.js 18+ és a webOS CLI (`npm install -g @webos-tools/cli`).
 
-    bash scripts/build-tv.sh --package     # dist/AnyoneTV_<verzió>.ipk (megosztható, személyes adat nélkül)
+    bash scripts/build-tv.sh --package     # dist/<verzió>/AnyoneTV_<verzió>.ipk (megosztható, személyes adat nélkül)
     bash scripts/build-tv.sh <eszköz>      # fordítás, telepítés és indítás az ares-setup-device-szal hozzáadott tévén
 
-A `--my` kapcsoló a `.onetv-session.json`-ban lévő eszköz ID-t is beleteszi a csomagba (`AnyoneTV_<verzió>_my.ipk`),
+A `--my` kapcsoló a `.onetv-session.json`-ban lévő eszköz ID-t is beleteszi a csomagba (`dist/my/AnyoneTV_<verzió>_my.ipk`),
 így a saját tévéd nem foglal új eszközhelyet a OneTV-fiókodban. Ezt a csomagot soha ne add tovább.
 
-A build a frissítés fájljait is elkészíti (`dist/update.json` és `dist/update-<verzió>.json.gz`). A GitHub-kiadáshoz az `.ipk`
-mellé ezt a kettőt is fel kell tölteni, a kiadás tagje pedig maga a verziószám (pl. `1.0.0`), különben a tévék nem találják meg.
+A build a frissítés fájljait is elkészíti (`update.json` és `update-<verzió>.json.gz`). A GitHub-kiadáshoz a `dist/<verzió>/`
+mappa mindhárom fájlját fel kell tölteni, a kiadás tagje pedig maga a verziószám (pl. `1.0.0`), különben a tévék nem találják meg.
 
 A CDN hiányos tanúsítványláncot küld; a hiányzó, nyilvános köztes tanúsítvány a `certs/` mappában van
 (szükség esetén frissíthető: `bash scripts/fetch-intermediate.sh <hoszt>`).

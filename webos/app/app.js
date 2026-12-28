@@ -1467,9 +1467,8 @@ function renderHead() {
 }
 
 /** The row shown as selected; beside Settings the playing channel, as a sample. */
-function listSel() { return mode === 'settings' ? Math.max(0, posOfCur()) : sel; }
 function renderList() {
-  if (mode !== 'browse' && mode !== 'settings') return;
+  if (mode !== 'browse') return;
   renderHead();
   renderChips();
   var v = view();
@@ -1478,11 +1477,11 @@ function renderList() {
   if (!v.length) {
     box.innerHTML = '<div class="empty"></div>';
     box.firstChild.textContent = T('Még nincs kedvenc csatornád.');
-    if (mode === 'browse') renderDetail();
+    renderDetail();
     return;
   }
   var labels = null; // categories work as a filter, without headers
-  var p = Math.max(0, listSel());
+  var p = Math.max(0, sel);
   var rowsHere = labels ? Math.max(3, ROWS - 2) : ROWS; // category headers take space too
   var start = Math.max(0, Math.min(p - Math.floor(rowsHere / 2), v.length - rowsHere));
   // when selected with the pointer (Magic Remote) do not scroll: the row stays under the pointer
@@ -1497,7 +1496,6 @@ function renderList() {
   }
   Array.prototype.slice.call(box.childNodes).forEach(function (el) { if (want.indexOf(el) < 0) box.removeChild(el); });
   want.forEach(function (el, n) { if (box.childNodes[n] !== el) box.insertBefore(el, box.childNodes[n] || null); });
-  if (mode === 'settings') return;      // the right panel is covered
   // the top of the right panel is aligned with the first list row
   var top = want[0].getBoundingClientRect().top + 'px';
   if (top !== listTop) { listTop = top; document.documentElement.style.setProperty('--list-top', top); }
@@ -1524,7 +1522,7 @@ function makeRow(i) {
 }
 function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
 function updateRow(row, pos, favs) {
-  var i = +row.getAttribute('data-idx'), ch = channels[i], nn = nowNext(ch), on = pos === listSel();
+  var i = +row.getAttribute('data-idx'), ch = channels[i], nn = nowNext(ch), on = pos === sel;
   var fav = favs.indexOf(ch.drmId) >= 0, heart = row.querySelector('.heart'), img = row.querySelector('img');
   row._pos = pos;
   row.className = 'row' + (on ? ' sel' : '') + (on && heartFocus ? ' heartfocus' : '') + (on && restartFocus ? ' restartfocus' : '') + (on && detailOpen ? ' detailfocus' : '') + (i === cur ? ' playing' : '');
@@ -1957,7 +1955,6 @@ function visibleFocusables(rootId) { return focusables(rootId).filter(function (
 function hideAllScreens() {
   closeSide(); closeTracks();
   pin = null; ddOpen = false;
-  document.documentElement.classList.remove('setopen');
   ['list', 'detail', 'ov', 'login', 'profiles', 'settings', 'pin', 'zapbar', 'loading', 'spinner', 'guide', 'g-more'].forEach(function (id) { show(id, false); });
 }
 
@@ -2058,7 +2055,6 @@ function setTextSize(i) {
   textIdx = i;
   try { localStorage.setItem('textSize', String(i)); } catch (e) {}
   applyLook(); renderSettings();
-  renderList();                                          // the rows have another height
 }
 function renderOpts(boxId, list, cur, row, onPick) {
   var box = $(boxId);
@@ -2241,7 +2237,22 @@ function toggleFullAtStart() {
   renderSettings();
 }
 function langIdx() { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === LANG) return i; return 0; }
+/** The channel list in the sample picture: shows what the chosen look and text size are like. */
+function renderMini() {
+  var v = view(), box = $('s-mini'), favs = getFavs(), n = textIdx ? 5 : 7;
+  if (!v.length) v = channels.map(function (c, i) { return i; });          // no favourites yet
+  var p = Math.max(0, v.indexOf(cur)), start = Math.max(0, Math.min(p - 2, v.length - n));
+  box.innerHTML = '';
+  v.slice(start, start + n).forEach(function (i, k) {
+    var row = makeRow(i);
+    updateRow(row, -2, favs);
+    row.className = 'row' + (start + k === p ? ' sel' : '');
+    row.onclick = row.onmouseenter = row.querySelector('.heart').onclick = null;
+    box.appendChild(row);
+  });
+}
 function renderSettings() {
+  renderMini();
   renderOpts('s-lang', LANGS.map(function (l) { return { n: l.n, raw: true }; }), langIdx(), 'lang', function (i) { setLang(LANGS[i].id); });
   renderOpts('s-quality', QUALITIES, qualityIdx(), 'quality', function (i) { setQuality(QUALITIES[i].id); renderSettings(); });
   $('s-qnote').textContent = getQuality() === 'auto' ? T('A képminőség az internet sebességéhez igazodik.') : '';   // a note for Automatic only
@@ -2259,7 +2270,7 @@ function renderSettings() {
   renderUpdate();
   // the sample is proportional to the real TV picture: subtitles scale with the screen width, here with the preview width
   var sm = $('s-sample');
-  var pw = sm.parentNode.clientWidth || window.innerWidth * 0.5;
+  var pw = document.querySelector('.s-preview').clientWidth || window.innerWidth * 0.5;
   sm.style.fontSize = (SUB_SIZES[subSizeIdx].v / 100 * pw) + 'px';
   sm.style.background = SUB_BGS[subBgIdx].bg;
   sm.style.textShadow = SUB_BGS[subBgIdx].sh;
@@ -2286,14 +2297,11 @@ function openSettings() {
   mode = 'settings';
   setRow = updButton() ? 'upd' : setRows()[1]; setPos = lookIdx;   // the Update button if there is a newer version, else the first row
   markUpdSeen();   // the ! on the gear goes away
-  document.documentElement.classList.add('setopen');   // the channel list stays beside it, as a live sample of the appearance
   show('settings', true);
   renderSettings();
-  renderList();
 }
 function closeSettings() {
   show('settings', false);
-  document.documentElement.classList.remove('setopen');
   mode = 'browse';
   sel = -1; headIdx = 6;          // back on the gear
   renderList();

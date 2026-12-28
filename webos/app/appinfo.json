@@ -1,6 +1,6 @@
 {
-  "id": "com.anyonetv.player",
-  "version": "0.1.8",
+  "id": "io.github.venity.anyonetv",
+  "version": "1.0.0",
   "vendor": "Independent developer",
   "type": "web",
   "main": "index.html",

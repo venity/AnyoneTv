@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var APP = ['i18n.js', 'app.js', 'guide.js'];
-  var SERVICE = 'luna://com.anyonetv.player.service/start';
+  var SERVICE = 'luna://io.github.venity.anyonetv.service/start';
   function script(src, ok, fail) {
     var s = document.createElement('script');
     s.src = src; s.async = false;

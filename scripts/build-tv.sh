@@ -5,7 +5,7 @@
 #   bash scripts/build-tv.sh --package     -> only build dist/*.ipk (install it e.g. with webOS Dev Manager)
 #   bash scripts/build-tv.sh tv --my       -> also include your own device ID (your own TV only, never share!)
 #   ... --my --local-update                -> updates come from this computer, for testing (scripts/serve-update.mjs)
-# App id: com.anyonetv.player
+# App id: io.github.venity.anyonetv
 # Output: dist/AnyoneTV_<version>.ipk or dist/AnyoneTV_<version>_my.ipk
 #   (older packages stay in dist/, a package with the same name is overwritten)
 # By default the package contains no personal data; you sign in on the TV, in the app.
@@ -29,7 +29,7 @@ DEV_ARGS=()
 
 command -v ares-package >/dev/null || { echo "webOS CLI not found (npm install -g @webos-tools/cli)"; exit 1; }
 
-APP_ID=com.anyonetv.player
+APP_ID=io.github.venity.anyonetv
 
 node scripts/make-tv-config.mjs ${OWN:+--my} ${LOCAL:+--local-update}
 node scripts/stage-brand.mjs

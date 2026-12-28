@@ -7,7 +7,7 @@ var path = require('path');
 var createUpdater = require('./update.js');
 
 var PORT = 47800;
-var service = new Service('com.anyonetv.player.service');
+var service = new Service('io.github.venity.anyonetv.service');
 var config = {};
 try { config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')); } catch (e) {}
 
@@ -19,8 +19,10 @@ function log(m) { console.log('[onetv] ' + m); }
 // own folder and /media/internal; the folder next to the apps is for a service started outside the jail.
 // /tmp is cleared on reboot: only if the service folder cannot be written.
 var STATE_FILE = path.join(__dirname, 'state.json');
-var STATE_TMP = '/tmp/com.anyonetv.player.state.json';
-var DEVICE_FILES = ['/media/internal/.com.anyonetv.player/state.json', '/media/developer/com.anyonetv.player-data/state.json'];
+var STATE_TMP = '/tmp/io.github.venity.anyonetv.state.json';
+var DEVICE_FILES = ['/media/internal/.io.github.venity.anyonetv/state.json', '/media/developer/io.github.venity.anyonetv-data/state.json'];
+// up to 0.1.x the app was called com.anyonetv.player: its device ID is taken over (read only)
+var OLD_DEVICE_FILES = ['/media/internal/.com.anyonetv.player/state.json', '/media/developer/com.anyonetv.player-data/state.json'];
 // private (0600), except as root: a file saved as root must stay readable if the service later runs as its jail user
 var STATE_MODE = process.getuid && process.getuid() !== 0 ? 384 : 420;
 var knownDeviceId = '';
@@ -35,7 +37,7 @@ function readState(p) {
 }
 function loadState() {
   var found = [STATE_FILE, STATE_TMP].map(readState).filter(Boolean).sort(function (a, b) { return b.time - a.time; });
-  found.concat(DEVICE_FILES.map(readState).filter(Boolean)).forEach(function (f) {
+  found.concat(DEVICE_FILES.concat(OLD_DEVICE_FILES).map(readState).filter(Boolean)).forEach(function (f) {
     if (!knownDeviceId && f.state.deviceId) knownDeviceId = f.state.deviceId;
   });
   // first start: device ID from config.json (--my build), so no new device slot is used

@@ -15,7 +15,7 @@ One Magyarország Zrt. Please read the [Disclaimer](DISCLAIMER.md) before using 
 - Live TV on all channels of your subscription, with channel logos and programme information (now / next, description)
 - TV guide, 7 days back and 10 days ahead: starts a running programme live or from its start, or a past one from the beginning
 - Optional: opens the last watched channel full screen at start (Settings, off by default)
-- For weak sight: a high contrast look and large text (Settings, each can be switched on its own)
+- For weak sight: a high contrast look and large text, each can be switched on its own ([details](#settings))
 - Catch-up and seeking where One TV allows it (about 7 days back), with the timeline or the ⏪ / ⏩ keys
 - If One TV briefly refuses new streams after many channel changes, the app says why, counts down and tries again by itself
 - Favourites, category filter, profile selection ("Who's watching?") and a PIN-protected Kids profile
@@ -142,11 +142,27 @@ At the right end of the tab row:
 - the **profile button** (picture and name of the active profile) opens the "Who's watching?" screen: choose a profile
   with ◀ / ▶ and press OK to switch; ▼ reaches **Sign out**, under it you see which account is signed in;
   Back returns to the list
-- the **gear** opens the **Settings** (language, quality for all channels: Automatic / Best / Good / Low, subtitle size
-  and background, full screen at start, Kids profile PIN, version number and [updates](#updating))
+- the **gear** opens the [**Settings**](#settings)
 - the **Exit** button (red when selected) closes the app
 
 ![Who's watching?](docs/images/profiles.png)
+
+## Settings
+
+The arrow keys move and **OK** chooses: nothing changes until you press it. Back closes it. The channel list stays visible beside
+the Settings, so you see at once what a new look is like.
+
+- **Appearance**: Standard or High contrast (yellow and white on black)
+- **Text size**: Normal or Large. With large text the settings are in one column and the subtitle sample is not shown.
+- **Quality** for all channels: Automatic / Best / Good / Low
+- **Full screen at start** and **Kids profile PIN**
+- **Language**: Hungarian or English (also with the flags on the sign-in screen)
+- **Subtitle size** and **background**, with a sample picture above them
+- Version number and [updates](#updating)
+
+High contrast with large text:
+
+![High contrast and large text](docs/images/high-contrast.png)
 
 ## Kids profile
 

@@ -15,7 +15,7 @@ Használat előtt olvasd el a [jogi nyilatkozatot](DISCLAIMER.md) (angolul).
 - Élő adás az előfizetésed összes csatornáján, csatornalogókkal és műsoradatokkal (most / következő, leírás)
 - Műsorújság 7 napra vissza és 10 napra előre: a futó műsort élőben vagy az elejétől, a visszanézhetőt az elejétől indítja
 - Kérésre induláskor teljes képernyőn nyitja meg az utoljára nézett csatornát (Beállítások, alapból kikapcsolva)
-- Gyengén látóknak nagy kontrasztú kinézet és nagy szöveg (Beállítások, külön-külön kapcsolható)
+- Gyengén látóknak nagy kontrasztú kinézet és nagy szöveg, külön-külön kapcsolható ([részletek](#beállítások))
 - Visszanézés és tekerés, ahol a OneTV engedi (kb. 7 napra visszamenőleg), az idősávon vagy a ⏪ / ⏩ gombokkal
 - Ha a OneTV a sok csatornaváltás miatt átmenetileg nem indít új adást, az app kiírja az okát, visszaszámol, majd magától újrapróbálja
 - Kedvencek, kategóriaszűrő, profilválasztás („Ki nézi?”) és PIN-kóddal védett gyerekprofil
@@ -141,11 +141,27 @@ A fülek sorának jobb végén:
 
 - a **profil gomb** (az aktív profil képe és neve) a „Ki nézi?” képernyőt nyitja: ◀ / ▶ választ, OK-ra átvált;
   ▼-ra érhető el a **Kijelentkezés**, alatta látszik, melyik fiókkal vagy bejelentkezve; a Vissza visszavisz a listára
-- a **fogaskerék** a **Beállításokat** nyitja (nyelv, minőség minden csatornára: Automatikus / Legjobb / Jó / Gyenge,
-  feliratméret és -háttér, induláskor teljes képernyő, gyerekprofil PIN-kód, verziószám és [frissítés](#frissítés))
+- a **fogaskerék** a [**Beállításokat**](#beállítások) nyitja
 - a **Kilépés** gomb (kijelölve piros) bezárja az appot
 
 ![Ki nézi?](docs/images/profiles.png)
+
+## Beállítások
+
+A nyilakkal mozogsz, és az **OK** választ: amíg nem nyomod meg, semmi nem változik. A Vissza gomb bezárja. Közben a csatornalista
+is látszik mellette, így rögtön látod, hogyan néz ki az új kinézet.
+
+- **Megjelenés**: Alap vagy Nagy kontraszt (sárga és fehér a feketén)
+- **Szövegméret**: Normál vagy Nagy. Nagy szövegnél a beállítások egy oszlopban vannak, és a felirat mintaképe nem látszik.
+- **Minőség** minden csatornára: Automatikus / Legjobb / Jó / Gyenge
+- **Induláskor teljes képernyő** és **Gyerekprofil PIN-kód**
+- **Nyelv**: magyar vagy angol (a bejelentkezésnél a zászlókkal is átváltható)
+- **Felirat mérete** és **háttere**, felettük mintaképpel
+- Verziószám és [frissítés](#frissítés)
+
+Nagy kontraszt nagy szöveggel:
+
+![Nagy kontraszt és nagy szöveg](docs/images/high-contrast.png)
 
 ## Gyerekprofil
 

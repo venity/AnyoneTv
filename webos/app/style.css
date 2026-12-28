@@ -876,3 +876,21 @@ html.big .g-t { font-size: 1.6vw; line-height: 1.25; }
 html.big .g-h { font-size: 1.3vw; line-height: 1.25; }
 html.big #gm-title { font-size: 2.8vw; }
 html.big #gm-desc { font-size: 1.8vw; }
+
+/* ===== Line breaks: no single word alone in the last line (older TVs ignore text-wrap) ===== */
+#toast, #d-name, #d-title, #gm-title, #gc-title, #g-title, #pin-title, #pin-hint, #pin-msg, #nt-title, #nt-text, .s-legal, .s-hint, .lg-about, #lg-err { text-wrap: balance; }
+#d-desc, #d-next-desc, #g-desc, #gm-desc, #upd .ud-box { text-wrap: pretty; }
+#toast { width: max-content; max-width: 70vw; box-sizing: border-box; }   /* left: 50% alone would allow only half of the screen */
+#pin .card { width: 42vw; }                                               /* the key hints fit in one line */
+.g-ch .nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: break-word; }   /* a long name ends in …, not in the middle */
+#login { gap: 1.4vw; }
+#login .brand-round { width: 9vw; height: 9vw; }
+#login .card { padding: 2.2vw 3vw; gap: .9vw; }
+html.big .s-legal { white-space: pre-line; }   /* one sentence a line */
+html.big #login { gap: 1vw; }
+html.big #login .brand-round { width: 7vw; height: 7vw; }
+html.big #login .card { padding: 1.4vw 3vw; gap: .7vw; }
+html.big #login .lg-about { margin-bottom: .4em; }
+html.big #login .card input, html.big #login .card button { padding: .6em 1em; }
+html.big .g-ch { padding-right: .3vw; gap: .5vw; }
+html.big .g-ch .nm { font-size: 1.3vw; }

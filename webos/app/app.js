@@ -2210,7 +2210,7 @@ function openSettings() {
   pinResetAsk = false;
   settingsFromProfile = false;
   mode = 'settings';
-  setRow = 1;
+  setRow = 0;                    // the first row
   markUpdSeen();   // the ! on the gear goes away
   show('settings', true);
   renderSettings();

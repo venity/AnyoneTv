@@ -1446,7 +1446,7 @@ function wheelStep(e, fn) {
 }
 function rowsVisible() {
   var h = $('l-items').clientHeight || window.innerHeight * 0.85;
-  var rowH = window.innerWidth * 0.052;
+  var rowH = window.innerWidth * (textIdx ? 0.076 : 0.052);   // .row height in style.css
   return Math.max(3, Math.floor(h / rowH));
 }
 
@@ -1466,8 +1466,10 @@ function renderHead() {
   $('tb-name').textContent = ap.name;
 }
 
+/** The row shown as selected; beside Settings the playing channel, as a sample. */
+function listSel() { return mode === 'settings' ? Math.max(0, posOfCur()) : sel; }
 function renderList() {
-  if (mode !== 'browse') return;
+  if (mode !== 'browse' && mode !== 'settings') return;
   renderHead();
   renderChips();
   var v = view();
@@ -1476,11 +1478,11 @@ function renderList() {
   if (!v.length) {
     box.innerHTML = '<div class="empty"></div>';
     box.firstChild.textContent = T('Még nincs kedvenc csatornád.');
-    renderDetail();
+    if (mode === 'browse') renderDetail();
     return;
   }
   var labels = null; // categories work as a filter, without headers
-  var p = Math.max(0, sel);
+  var p = Math.max(0, listSel());
   var rowsHere = labels ? Math.max(3, ROWS - 2) : ROWS; // category headers take space too
   var start = Math.max(0, Math.min(p - Math.floor(rowsHere / 2), v.length - rowsHere));
   // when selected with the pointer (Magic Remote) do not scroll: the row stays under the pointer
@@ -1495,6 +1497,7 @@ function renderList() {
   }
   Array.prototype.slice.call(box.childNodes).forEach(function (el) { if (want.indexOf(el) < 0) box.removeChild(el); });
   want.forEach(function (el, n) { if (box.childNodes[n] !== el) box.insertBefore(el, box.childNodes[n] || null); });
+  if (mode === 'settings') return;      // the right panel is covered
   // the top of the right panel is aligned with the first list row
   var top = want[0].getBoundingClientRect().top + 'px';
   if (top !== listTop) { listTop = top; document.documentElement.style.setProperty('--list-top', top); }
@@ -1521,7 +1524,7 @@ function makeRow(i) {
 }
 function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
 function updateRow(row, pos, favs) {
-  var i = +row.getAttribute('data-idx'), ch = channels[i], nn = nowNext(ch), on = pos === sel;
+  var i = +row.getAttribute('data-idx'), ch = channels[i], nn = nowNext(ch), on = pos === listSel();
   var fav = favs.indexOf(ch.drmId) >= 0, heart = row.querySelector('.heart'), img = row.querySelector('img');
   row._pos = pos;
   row.className = 'row' + (on ? ' sel' : '') + (on && heartFocus ? ' heartfocus' : '') + (on && restartFocus ? ' restartfocus' : '') + (on && detailOpen ? ' detailfocus' : '') + (i === cur ? ' playing' : '');
@@ -1954,6 +1957,7 @@ function visibleFocusables(rootId) { return focusables(rootId).filter(function (
 function hideAllScreens() {
   closeSide(); closeTracks();
   pin = null; ddOpen = false;
+  document.documentElement.classList.remove('setopen');
   ['list', 'detail', 'ov', 'login', 'profiles', 'settings', 'pin', 'zapbar', 'loading', 'spinner', 'guide', 'g-more'].forEach(function (id) { show(id, false); });
 }
 
@@ -2017,25 +2021,15 @@ function closeProfiles() {
   sel = -1; headIdx = 4;
   renderList();
 }
-// ---------- settings: language, subtitle size and background ----------
+// ---------- settings: quality, subtitles, language, appearance and text size ----------
 var SUB_SIZES = [{ n: 'Kicsi', v: 1.8 }, { n: 'Közepes', v: 2.4 }, { n: 'Nagy', v: 3.1 }, { n: 'Nagyon nagy', v: 3.9 }];
 var subSizeIdx = 1;
 var SUB_BGS = [{ n: 'Fekete', bg: 'rgba(0,0,0,.78)', sh: 'none' },
   { n: 'Átlátszó', bg: 'transparent', sh: '0 0 .12em #000, 0 0 .12em #000, .06em .06em .1em #000' }];
-var subBgIdx = 0, setRow = 0; // setRow: -1 = back button, 0 = language, 1 = quality, 2 = size, 3 = background, 4 = full screen at start, 5 = kids PIN
-var setCol = 0;                 // the focused choice in rows 0-3; only OK selects it
-/** Rows 0-3: [selected choice, number of choices, select a choice] */
-function setChoices(row) {
-  return [[langIdx(), LANGS.length, function (i) { setLang(LANGS[i].id); }],
-    [qualityIdx(), QUALITIES.length, function (i) { setQuality(QUALITIES[i].id); renderSettings(); }],
-    [subSizeIdx, SUB_SIZES.length, setSubSize],
-    [subBgIdx, SUB_BGS.length, setSubBg]][row];
-}
-/** Moves the focus to a Settings row, onto its selected choice. */
-function goSetRow(row) {
-  setRow = row;
-  setCol = row >= 0 && row < 4 ? setChoices(row)[0] : 0;
-}
+var subBgIdx = 0;
+var setRow = 'look';      // focused row: one of setRows()
+var setPos = 0;           // focused choice in it; chosen only with OK, so moving to the other column changes nothing
+var setLeft = 'look';     // the row of the left column to return to from the right one
 function qualityIdx() { var q = getQuality(); for (var i = 0; i < QUALITIES.length; i++) if (QUALITIES[i].id === q) return i; return 0; }
 try { var _sb = parseInt(localStorage.getItem('subBg'), 10); if (_sb >= 0 && _sb < SUB_BGS.length) subBgIdx = _sb; } catch (e) {}
 try { var _ss = parseInt(localStorage.getItem('subSize'), 10); if (_ss >= 0 && _ss < SUB_SIZES.length) subSizeIdx = _ss; } catch (e) {}
@@ -2046,14 +2040,34 @@ function applySubSize() {
   st.setProperty('--cue-shadow', SUB_BGS[subBgIdx].sh);
 }
 applySubSize();
+// for weak sight: high contrast and large text, as classes on <html> (body.className is rewritten often); rules at the end of style.css
+var LOOKS = [{ n: 'Alap' }, { n: 'Nagy kontraszt' }], TEXTS = [{ n: 'Normál' }, { n: 'Nagy' }];
+var lookIdx = 0, textIdx = 0;
+try { lookIdx = localStorage.getItem('look') === '1' ? 1 : 0; textIdx = localStorage.getItem('textSize') === '1' ? 1 : 0; } catch (e) {}
+function applyLook() {
+  document.documentElement.classList.toggle('hc', lookIdx === 1);
+  document.documentElement.classList.toggle('big', textIdx === 1);
+}
+applyLook();
+function setLook(i) {
+  lookIdx = i;
+  try { localStorage.setItem('look', String(i)); } catch (e) {}
+  applyLook(); renderSettings();
+}
+function setTextSize(i) {
+  textIdx = i;
+  try { localStorage.setItem('textSize', String(i)); } catch (e) {}
+  applyLook(); renderSettings();
+  renderList();                                          // the rows have another height
+}
 function renderOpts(boxId, list, cur, row, onPick) {
   var box = $(boxId);
   box.innerHTML = '';
   list.forEach(function (o, i) {
     var b = document.createElement('span');
-    b.className = 's-opt' + (i === cur ? ' on' : '') + (row === setRow && i === setCol ? ' focus' : '');
+    b.className = 's-opt' + (i === cur ? ' on' : '') + (row === setRow && i === setPos ? ' focus' : '');
     b.textContent = o.raw ? o.n : T(o.n);
-    b.onclick = function () { setRow = row; setCol = i; onPick(i); };
+    b.onclick = function () { setRow = row; setPos = i; onPick(i); };
     box.appendChild(b);
   });
 }
@@ -2066,15 +2080,51 @@ function pinResetPress() {
   renderSettings();
   toast(T('A gyerekprofil PIN-kódja törölve. Következő megnyitáskor újat kell megadni.'), true, 4000);
 }
-function settingsMaxRow() { return kidsMode() ? 4 : updButton() ? UPD_ROW : 5; }
+/** Settings rows from top to bottom. Large text: one column, the language stays the last choice. */
+function setRows() {
+  var left = ['look', 'text', 'quality', 'full'].concat(kidsMode() ? [] : ['pin']), subs = ['size', 'bg'];
+  return ['back'].concat(left, textIdx ? subs.concat('lang') : ['lang'].concat(subs), updButton() ? ['upd'] : []);
+}
+function setInRight() { return !textIdx && (setRow === 'size' || setRow === 'bg' || setRow === 'upd'); }
+/** Rows with several choices: Left / Right steps in them. */
+var SET_CHOICES = {
+  quality: { list: QUALITIES, at: qualityIdx, set: function (i) { setQuality(QUALITIES[i].id); renderSettings(); } },
+  size: { list: SUB_SIZES, at: function () { return subSizeIdx; }, set: setSubSize },
+  bg: { list: SUB_BGS, at: function () { return subBgIdx; }, set: setSubBg },
+  lang: { list: LANGS, at: langIdx, set: function (i) { setLang(LANGS[i].id); } },
+  look: { list: LOOKS, at: function () { return lookIdx; }, set: setLook },
+  text: { list: TEXTS, at: function () { return textIdx; }, set: setTextSize }
+};
+/** Focus a row: on the given choice, without one on the chosen one. */
+function setFocusRow(row, pos) {
+  var c = SET_CHOICES[row];
+  pinResetAsk = false;
+  setRow = row;
+  setPos = !c ? 0 : pos == null ? c.at() : Math.max(0, Math.min(c.list.length - 1, pos));
+  renderSettings();
+}
+function settingsKey(k, isBack) {
+  var rows = setRows(), c = SET_CHOICES[setRow];
+  if (k === KEY.UP || k === KEY.DOWN) {
+    setFocusRow(rows[Math.max(0, Math.min(rows.length - 1, rows.indexOf(setRow) + (k === KEY.UP ? -1 : 1)))]);
+  }
+  else if (k === KEY.LEFT || k === KEY.RIGHT) {
+    var i = setPos + (k === KEY.LEFT ? -1 : 1);
+    if (c && i >= 0 && i < c.list.length) setFocusRow(setRow, i);
+    else if (textIdx || setRow === 'back') { /* one column */ }
+    else if (k === KEY.RIGHT && !setInRight()) { setLeft = setRow; setFocusRow('size', 0); }          // past the last choice: the other column
+    else if (k === KEY.LEFT && setInRight()) setFocusRow(rows.indexOf(setLeft) >= 0 ? setLeft : 'look', 99);
+  }
+  else if (k === KEY.OK && c) { if (setPos !== c.at()) c.set(setPos); }
+  else if (k === KEY.OK && setRow === 'full') toggleFullAtStart();
+  else if (k === KEY.OK && setRow === 'pin') pinResetPress();
+  else if (k === KEY.OK && setRow === 'upd') openUpdAsk();
+  else if (k === KEY.OK || isBack) closeSettings();
+  else return false;
+  return true;
+}
 
 // ---------- newer version (looked up on GitHub by the service; installed only when asked) ----------
-/** Is there no further choice in the focused Settings row to the right? */
-function setAtEnd() {
-  if (setRow < 0 || setRow >= 4) return true;          // single button rows
-  return setCol >= setChoices(setRow)[1] - 1;
-}
-var UPD_ROW = 6;                       // Settings row of the update button
 var appVersion = '';                    // the version in use
 var updInfo = null, updMsg = '', updBusy = false, updConfirmed = false;
 function verNum(v) { return String(v || '').split('.').reduce(function (a, n) { return a * 1000 + (parseInt(n, 10) || 0); }, 0); }
@@ -2093,7 +2143,7 @@ function updSkipped() { try { return localStorage.getItem('updSkip'); } catch (e
 function skipUpdate() {
   try { localStorage.setItem('updSkip', updInfo.version); } catch (e) {}
   updInfo = null; updMsg = '';
-  if (setRow === UPD_ROW) goSetRow(0);
+  if (setRow === 'upd') { setRow = setRows()[1]; setPos = lookIdx; }
   renderSettings(); renderHead();
 }
 function updSeen() { try { return localStorage.getItem('updSeen'); } catch (e) { return null; } }
@@ -2183,7 +2233,7 @@ function renderUpdate() {
   else if (on) s.textContent = T('Jelenlegi verzió: ') + appVersion;
   $('s-upd-btn').style.display = btn ? '' : 'none';
   $('s-upd-btn').textContent = T(on && updInfo.needIpk ? 'Részletek' : 'Frissítés');
-  $('s-upd-btn').className = setRow === UPD_ROW ? 'focus' : '';
+  $('s-upd-btn').className = setRow === 'upd' ? 'focus' : '';
 }
 function fullAtStart() { try { return localStorage.getItem('fullAtStart') === '1'; } catch (e) { return false; } }
 function toggleFullAtStart() {
@@ -2192,18 +2242,20 @@ function toggleFullAtStart() {
 }
 function langIdx() { for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === LANG) return i; return 0; }
 function renderSettings() {
-  renderOpts('s-lang', LANGS.map(function (l) { return { n: l.n, raw: true }; }), langIdx(), 0, setChoices(0)[2]);
-  renderOpts('s-quality', QUALITIES, qualityIdx(), 1, setChoices(1)[2]);
+  renderOpts('s-lang', LANGS.map(function (l) { return { n: l.n, raw: true }; }), langIdx(), 'lang', function (i) { setLang(LANGS[i].id); });
+  renderOpts('s-quality', QUALITIES, qualityIdx(), 'quality', function (i) { setQuality(QUALITIES[i].id); renderSettings(); });
   $('s-qnote').textContent = getQuality() === 'auto' ? T('A képminőség az internet sebességéhez igazodik.') : '';   // a note for Automatic only
-  renderOpts('s-sizes', SUB_SIZES, subSizeIdx, 2, setSubSize);
-  renderOpts('s-bgs', SUB_BGS, subBgIdx, 3, setSubBg);
+  renderOpts('s-sizes', SUB_SIZES, subSizeIdx, 'size', setSubSize);
+  renderOpts('s-bgs', SUB_BGS, subBgIdx, 'bg', setSubBg);
+  renderOpts('s-look', LOOKS, lookIdx, 'look', setLook);
+  renderOpts('s-text', TEXTS, textIdx, 'text', setTextSize);
   // reset the kids PIN: only outside a kids profile, confirmed with a second OK
   $('s-pinrow').style.display = kidsMode() ? 'none' : '';
   var pinLabel = !kidsPin() ? 'Nincs beállítva' : pinResetAsk ? 'Biztosan? OK: igen' : 'Visszaállítás';
-  renderOpts('s-pin', [{ n: pinLabel }], 0, 5, function () { pinResetPress(); });
-  $('s-full').className = 's-opt' + (fullAtStart() ? ' on' : '') + (setRow === 4 ? ' focus' : '');
+  renderOpts('s-pin', [{ n: pinLabel }], 0, 'pin', function () { pinResetPress(); });
+  $('s-full').className = 's-opt' + (fullAtStart() ? ' on' : '') + (setRow === 'full' ? ' focus' : '');
   $('s-full').textContent = T(fullAtStart() ? 'Be' : 'Ki');
-  $('s-back').className = 's-back' + (setRow === -1 ? ' focus' : '');
+  $('s-back').className = 's-back' + (setRow === 'back' ? ' focus' : '');
   renderUpdate();
   // the sample is proportional to the real TV picture: subtitles scale with the screen width, here with the preview width
   var sm = $('s-sample');
@@ -2211,6 +2263,9 @@ function renderSettings() {
   sm.style.fontSize = (SUB_SIZES[subSizeIdx].v / 100 * pw) + 'px';
   sm.style.background = SUB_BGS[subBgIdx].bg;
   sm.style.textShadow = SUB_BGS[subBgIdx].sh;
+  // large text: the rows do not fit, the focused one is scrolled to the middle
+  var box = document.querySelector('.s-cols'), f = box.querySelector('.focus');
+  box.scrollTop = textIdx && f && setRow !== setRows()[1] ? f.offsetTop - (box.clientHeight - f.offsetHeight) / 2 : 0;
 }
 function setSubBg(i) {
   subBgIdx = Math.max(0, Math.min(SUB_BGS.length - 1, i));
@@ -2229,22 +2284,25 @@ function openSettings() {
   pinResetAsk = false;
   settingsFromProfile = false;
   mode = 'settings';
-  goSetRow(updButton() ? UPD_ROW : 0);   // the Update button if there is a newer version, else the first row
+  setRow = updButton() ? 'upd' : setRows()[1]; setPos = lookIdx;   // the Update button if there is a newer version, else the first row
   markUpdSeen();   // the ! on the gear goes away
+  document.documentElement.classList.add('setopen');   // the channel list stays beside it, as a live sample of the appearance
   show('settings', true);
   renderSettings();
+  renderList();
 }
 function closeSettings() {
   show('settings', false);
+  document.documentElement.classList.remove('setopen');
   mode = 'browse';
   sel = -1; headIdx = 6;          // back on the gear
   renderList();
 }
 $('l-settings').onclick = openSettings;
 $('s-back').onclick = closeSettings;
-$('s-full').onclick = function () { setRow = 4; toggleFullAtStart(); };
-$('s-upd-btn').onclick = function () { setRow = UPD_ROW; renderSettings(); openUpdAsk(); };
-$('s-back').onmouseenter = function () { if (mode === 'settings') { setRow = -1; renderSettings(); } };
+$('s-full').onclick = function () { setRow = 'full'; toggleFullAtStart(); };
+$('s-upd-btn').onclick = function () { setRow = 'upd'; renderSettings(); openUpdAsk(); };
+$('s-back').onmouseenter = function () { if (mode === 'settings') { setRow = 'back'; renderSettings(); } };
 
 // ---------- language ----------
 var FLAGS = {
@@ -2461,29 +2519,7 @@ document.addEventListener('keydown', function (e) {
     e.preventDefault();
     return;
   }
-  if (mode === 'settings') {
-    if (k === KEY.UP || k === KEY.DOWN) {
-      pinResetAsk = false;
-      goSetRow(Math.max(-1, Math.min(settingsMaxRow(), setRow + (k === KEY.UP ? -1 : 1))));
-      renderSettings();
-    }
-    else if (k === KEY.LEFT && (setRow === -1 || setRow >= 4)) { /* single button rows */ }
-    else if (k === KEY.RIGHT && setAtEnd()) {                                     // past the last choice: the Update button
-      if (updButton()) { pinResetAsk = false; setRow = UPD_ROW; renderSettings(); }
-    }
-    else if (setRow === 4 && k === KEY.OK) toggleFullAtStart();
-    else if (setRow === 5 && k === KEY.OK) pinResetPress();
-    else if (setRow === UPD_ROW && k === KEY.OK) openUpdAsk();
-    else if (k === KEY.LEFT || k === KEY.RIGHT) {
-      setCol = Math.max(0, setCol + (k === KEY.LEFT ? -1 : 1));                   // the end of the row is handled above
-      renderSettings();
-    }
-    else if (setRow >= 0 && k === KEY.OK) { if (setCol !== setChoices(setRow)[0]) setChoices(setRow)[2](setCol); }
-    else if (k === KEY.OK || isBack) closeSettings();
-    else return;
-    e.preventDefault();
-    return;
-  }
+  if (mode === 'settings') { if (settingsKey(k, isBack)) e.preventDefault(); return; }
   if (mode !== 'browse' && mode !== 'player' && mode !== 'guide') return;
   if ((k >= 48 && k <= 57) || (k >= 96 && k <= 105)) { digit(String((k - 48) % 48 % 10)); e.preventDefault(); return; }
   if (k === KEY.RED || k === KEY.P) { gFrom = false; if (mode === 'guide') { g.ret = 'browse'; closeGuide(); } openProfile(); e.preventDefault(); return; }
@@ -2613,6 +2649,9 @@ $('tab-cat').onclick = function () { setTab('cat'); };
 });
 $('l-items').addEventListener('wheel', function (e) {
   wheelStep(e, function (d) { if (mode === 'browse' && !detailOpen) { if (sel < 0 && d > 0) sel = -1; moveSel(d); } });
+}, { passive: false });
+document.querySelector('.s-cols').addEventListener('wheel', function (e) {
+  wheelStep(e, function (d) { if (mode === 'settings' && textIdx) document.querySelector('.s-cols').scrollTop += d * window.innerWidth * 0.08; });
 }, { passive: false });
 $('cs-items').addEventListener('wheel', function (e) {
   wheelStep(e, function (d) { if (csOpen) sideKey(d > 0 ? KEY.DOWN : KEY.UP, false); });

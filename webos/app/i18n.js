@@ -132,6 +132,11 @@ var EN = {
   'Profil betöltése…': 'Loading profile…',
   'Nem sikerült a profilváltás: ': 'Could not switch profile: ',
   // settings
+  'Megjelenés': 'Appearance',
+  'Alap': 'Standard',
+  'Nagy kontraszt': 'High contrast',
+  'Szövegméret': 'Text size',
+  'Normál': 'Normal',
   'Felirat mérete': 'Subtitle size',
   'Felirat háttere': 'Subtitle background',
   'Kicsi': 'Small',
@@ -143,8 +148,8 @@ var EN = {
   'Ez egy példa felirat, így fog kinézni': 'This is a sample subtitle, this is how it',
   'a tévén nézés közben.': 'will look while watching TV.',
   '▲ ▼ ◀ ▶ mozgás · OK: választás · Vissza: kész': '▲ ▼ ◀ ▶ move · OK: choose · Back: done',
-  'Nem hivatalos alkalmazás, a OneTV-vel / One Magyarország Zrt.-vel nem áll kapcsolatban. Csak saját, érvényes előfizetéssel használható.':
-    'Unofficial app, not affiliated with OneTV / One Magyarország Zrt. Use only with your own valid subscription.',
+  'Nem hivatalos alkalmazás, a OneTV-vel / One Magyarország Zrt.-vel nem áll kapcsolatban.\nCsak saját, érvényes előfizetéssel használható.':
+    'Unofficial app, not affiliated with OneTV / One Magyarország Zrt.\nUse only with your own valid subscription.',
   'A védjegyek és logók a jogtulajdonosaiké.': 'Trademarks and logos belong to their respective owners.',
   'Elejétől': 'From start',
   'A műsor elejétől': 'From the start of the programme',

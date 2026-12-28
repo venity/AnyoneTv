@@ -1,11 +1,13 @@
-// Serves the update in dist/my/ to a TV on the home network (package built with --my --local-update).
+// Serves the update in dist/my/<version>/ to a TV on the home network (package built with --my --local-update).
 // Only update.json, update-<version>.json.gz and notes.json ({ "body": release notes }, optional) can be read.
-//   node scripts/serve-update.mjs        (stop: Ctrl+C)
+//   node scripts/serve-update.mjs <version>        (stop: Ctrl+C)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { localUrl, PORT } from './local-address.mjs';
 
-const DIST = new URL('../dist/my/', import.meta.url);
+const version = process.argv[2];
+if (!/^\d+\.\d+\.\d+$/.test(version || '')) { console.error('Usage: node scripts/serve-update.mjs <version>'); process.exit(1); }
+const DIST = new URL(`../dist/my/${version}/`, import.meta.url);
 createServer(async (req, res) => {
   const name = req.url.slice(1);
   let data = null;

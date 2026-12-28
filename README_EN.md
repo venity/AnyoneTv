@@ -171,7 +171,7 @@ Requirements: Node.js 18+ and the webOS CLI (`npm install -g @webos-tools/cli`).
     bash scripts/build-tv.sh --package     # dist/<version>/AnyoneTV_<version>.ipk (shareable, no personal data)
     bash scripts/build-tv.sh <device>      # build, install and start on a TV added with ares-setup-device
 
-`--my` additionally puts the device ID from `.onetv-session.json` into the package (`dist/my/AnyoneTV_<version>_my.ipk`),
+`--my` additionally puts the device ID from `.onetv-session.json` into the package (`dist/my/<version>/AnyoneTV_<version>_my.ipk`),
 so your own TV does not take a new device slot on your One TV account. Never share such a package.
 
 The build also creates the files for the in-app update (`update.json` and `update-<version>.json.gz`). Upload all three

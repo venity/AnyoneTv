@@ -2210,7 +2210,7 @@ function openSettings() {
   pinResetAsk = false;
   settingsFromProfile = false;
   mode = 'settings';
-  setRow = 0;                    // the first row
+  setRow = updButton() ? UPD_ROW : 0;   // the Update button if there is a newer version, else the first row
   markUpdSeen();   // the ! on the gear goes away
   show('settings', true);
   renderSettings();

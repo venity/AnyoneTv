@@ -894,3 +894,13 @@ html.big #login .lg-about { margin-bottom: .4em; }
 html.big #login .card input, html.big #login .card button { padding: .6em 1em; }
 html.big .g-ch { padding-right: .3vw; gap: .5vw; }
 html.big .g-ch .nm { font-size: 1.3vw; }
+
+/* TV guide: the replay arrow is a filled badge, apart from the title; the time arrows are round buttons like the X */
+.g-t svg { box-sizing: border-box; width: 1.6vw; height: 1.6vw; padding: .2vw; border-radius: 50%; background: var(--acc); fill: #fff; vertical-align: -.35vw; margin-right: .55vw; }
+.g-cell.on .g-t svg { background: #fff; fill: var(--acc); }
+#g-prev, #g-next { box-sizing: border-box; padding: .35vw; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; }
+#g-prev:hover, #g-next:hover { background: var(--acc); }
+html.hc .g-t svg { fill: #000; }
+html.hc .g-cell.on .g-t svg { background: #000; fill: #ffd800; }
+html.hc #g-prev, html.hc #g-next { background: #000; box-shadow: inset 0 0 0 .15vw #fff; }
+html.big .g-t svg { width: 1.8vw; height: 1.8vw; }

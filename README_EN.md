@@ -15,6 +15,7 @@ One Magyarország Zrt. Please read the [Disclaimer](DISCLAIMER.md) before using 
 - Live TV on all channels of your subscription, with channel logos and programme information (now / next, description)
 - TV guide, 7 days back and 10 days ahead: starts a running programme live or from its start, or a past one from the beginning
 - Optional: opens the last watched channel full screen at start (Settings, off by default)
+- For weak sight: a high contrast look and large text (Settings, each can be switched on its own)
 - Catch-up and seeking where One TV allows it (about 7 days back), with the timeline or the ⏪ / ⏩ keys
 - If One TV briefly refuses new streams after many channel changes, the app says why, counts down and tries again by itself
 - Favourites, category filter, profile selection ("Who's watching?") and a PIN-protected Kids profile

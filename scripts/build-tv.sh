@@ -6,8 +6,8 @@
 #   bash scripts/build-tv.sh tv --my       -> also include your own device ID (your own TV only, never share!)
 #   ... --my --local-update                -> updates come from this computer, for testing (scripts/serve-update.mjs)
 # App id: io.github.venity.anyonetv
-# Output: dist/<version>/  everything to upload to the GitHub release: AnyoneTV_<version>.ipk, update.json, update-<version>.json.gz
-#         dist/my/         AnyoneTV_<version>_my.ipk, never for a release (with --local-update also the update files)
+# Output: dist/<version>/     everything to upload to the GitHub release: AnyoneTV_<version>.ipk, update.json, update-<version>.json.gz
+#         dist/my/<version>/  AnyoneTV_<version>_my.ipk, never for a release (with --local-update also the update files)
 #   (older versions stay, files with the same name are overwritten)
 # By default the package contains no personal data; you sign in on the TV, in the app.
 set -e
@@ -38,7 +38,7 @@ rm -rf build/out && mkdir -p build/out
 ares-package build/app build/service -o build/out
 VER=$(node -p "require('./build/app/appinfo.json').version")
 OUT="dist/$VER"
-[ -n "$OWN" ] && OUT="dist/my"
+[ -n "$OWN" ] && OUT="dist/my/$VER"
 mkdir -p "$OUT"
 IPK="$OUT/AnyoneTV_${VER}${OWN:+_my}.ipk"
 mv build/out/*.ipk "$IPK"

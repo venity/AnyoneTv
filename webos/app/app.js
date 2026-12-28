@@ -2027,8 +2027,9 @@ var subSizeIdx = 1;
 var SUB_BGS = [{ n: 'Fekete', bg: 'rgba(0,0,0,.78)', sh: 'none' },
   { n: 'Átlátszó', bg: 'transparent', sh: '0 0 .12em #000, 0 0 .12em #000, .06em .06em .1em #000' }];
 var subBgIdx = 0;
-var setRow = 'quality';      // focused row: one of setRows()
-var setLeft = 'quality';     // the row of the left column to return to from the right one
+var setRow = 'look';      // focused row: one of setRows()
+var setPos = 0;           // focused choice in it; chosen only with OK, so moving to the other column changes nothing
+var setLeft = 'look';     // the row of the left column to return to from the right one
 function qualityIdx() { var q = getQuality(); for (var i = 0; i < QUALITIES.length; i++) if (QUALITIES[i].id === q) return i; return 0; }
 try { var _sb = parseInt(localStorage.getItem('subBg'), 10); if (_sb >= 0 && _sb < SUB_BGS.length) subBgIdx = _sb; } catch (e) {}
 try { var _ss = parseInt(localStorage.getItem('subSize'), 10); if (_ss >= 0 && _ss < SUB_SIZES.length) subSizeIdx = _ss; } catch (e) {}
@@ -2064,9 +2065,9 @@ function renderOpts(boxId, list, cur, row, onPick) {
   box.innerHTML = '';
   list.forEach(function (o, i) {
     var b = document.createElement('span');
-    b.className = 's-opt' + (i === cur ? ' on' : '') + (i === cur && row === setRow ? ' focus' : '');
+    b.className = 's-opt' + (i === cur ? ' on' : '') + (row === setRow && i === setPos ? ' focus' : '');
     b.textContent = o.raw ? o.n : T(o.n);
-    b.onclick = function () { setRow = row; onPick(i); };
+    b.onclick = function () { setRow = row; setPos = i; onPick(i); };
     box.appendChild(b);
   });
 }
@@ -2079,12 +2080,12 @@ function pinResetPress() {
   renderSettings();
   toast(T('A gyerekprofil PIN-kódja törölve. Következő megnyitáskor újat kell megadni.'), true, 4000);
 }
-/** Settings rows from top to bottom. Large text: one column, the appearance on top. */
+/** Settings rows from top to bottom. Large text: one column, the language stays the last choice. */
 function setRows() {
-  var left = ['quality', 'size', 'bg', 'full'].concat(kidsMode() ? [] : ['pin'], ['lang']), look = ['look', 'text'];
-  return ['back'].concat(textIdx ? look.concat(left) : left.concat(look), updButton() ? ['upd'] : []);
+  var left = ['look', 'text', 'quality', 'full'].concat(kidsMode() ? [] : ['pin']), subs = ['size', 'bg'];
+  return ['back'].concat(left, textIdx ? subs.concat('lang') : ['lang'].concat(subs), updButton() ? ['upd'] : []);
 }
-function setInRight() { return !textIdx && (setRow === 'look' || setRow === 'text' || setRow === 'upd'); }
+function setInRight() { return !textIdx && (setRow === 'size' || setRow === 'bg' || setRow === 'upd'); }
 /** Rows with several choices: Left / Right steps in them. */
 var SET_CHOICES = {
   quality: { list: QUALITIES, at: qualityIdx, set: function (i) { setQuality(QUALITIES[i].id); renderSettings(); } },
@@ -2094,20 +2095,27 @@ var SET_CHOICES = {
   look: { list: LOOKS, at: function () { return lookIdx; }, set: setLook },
   text: { list: TEXTS, at: function () { return textIdx; }, set: setTextSize }
 };
+/** Focus a row: on the given choice, without one on the chosen one. */
+function setFocusRow(row, pos) {
+  var c = SET_CHOICES[row];
+  pinResetAsk = false;
+  setRow = row;
+  setPos = !c ? 0 : pos == null ? c.at() : Math.max(0, Math.min(c.list.length - 1, pos));
+  renderSettings();
+}
 function settingsKey(k, isBack) {
   var rows = setRows(), c = SET_CHOICES[setRow];
   if (k === KEY.UP || k === KEY.DOWN) {
-    pinResetAsk = false;
-    setRow = rows[Math.max(0, Math.min(rows.length - 1, rows.indexOf(setRow) + (k === KEY.UP ? -1 : 1)))];
-    renderSettings();
+    setFocusRow(rows[Math.max(0, Math.min(rows.length - 1, rows.indexOf(setRow) + (k === KEY.UP ? -1 : 1)))]);
   }
   else if (k === KEY.LEFT || k === KEY.RIGHT) {
-    var i = c ? c.at() + (k === KEY.LEFT ? -1 : 1) : -1;
-    if (c && i >= 0 && i < c.list.length) c.set(i);
+    var i = setPos + (k === KEY.LEFT ? -1 : 1);
+    if (c && i >= 0 && i < c.list.length) setFocusRow(setRow, i);
     else if (textIdx || setRow === 'back') { /* one column */ }
-    else if (k === KEY.RIGHT && !setInRight()) { pinResetAsk = false; setLeft = setRow; setRow = 'look'; renderSettings(); }   // past the last choice: the other column
-    else if (k === KEY.LEFT && setInRight()) { setRow = rows.indexOf(setLeft) >= 0 ? setLeft : 'quality'; renderSettings(); }
+    else if (k === KEY.RIGHT && !setInRight()) { setLeft = setRow; setFocusRow('size', 0); }          // past the last choice: the other column
+    else if (k === KEY.LEFT && setInRight()) setFocusRow(rows.indexOf(setLeft) >= 0 ? setLeft : 'look', 99);
   }
+  else if (k === KEY.OK && c) { if (setPos !== c.at()) c.set(setPos); }
   else if (k === KEY.OK && setRow === 'full') toggleFullAtStart();
   else if (k === KEY.OK && setRow === 'pin') pinResetPress();
   else if (k === KEY.OK && setRow === 'upd') openUpdAsk();
@@ -2135,7 +2143,7 @@ function updSkipped() { try { return localStorage.getItem('updSkip'); } catch (e
 function skipUpdate() {
   try { localStorage.setItem('updSkip', updInfo.version); } catch (e) {}
   updInfo = null; updMsg = '';
-  if (setRow === 'upd') setRow = setRows()[1];
+  if (setRow === 'upd') { setRow = setRows()[1]; setPos = lookIdx; }
   renderSettings(); renderHead();
 }
 function updSeen() { try { return localStorage.getItem('updSeen'); } catch (e) { return null; } }
@@ -2276,7 +2284,7 @@ function openSettings() {
   pinResetAsk = false;
   settingsFromProfile = false;
   mode = 'settings';
-  setRow = updButton() ? 'upd' : setRows()[1];   // the Update button if there is a newer version, else the first row
+  setRow = updButton() ? 'upd' : setRows()[1]; setPos = lookIdx;   // the Update button if there is a newer version, else the first row
   markUpdSeen();   // the ! on the gear goes away
   document.documentElement.classList.add('setopen');   // the channel list stays beside it, as a live sample of the appearance
   show('settings', true);

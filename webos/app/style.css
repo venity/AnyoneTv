@@ -743,6 +743,13 @@ html.setopen .l-head, html.setopen #cat-chips, html.setopen #topbar { display: n
 html.setopen .row { padding-right: 1vw; }
 html.setopen .row.sel { border-radius: 0; }
 
+/* the focus is only a ring until OK chooses it */
+.s-opt.focus:not(.on) { background: #3a4150; color: #fff; box-shadow: 0 0 0 .22vw #fff; }
+.s-opt { cursor: pointer; }
+/* four subtitle sizes must fit under the sample */
+.s-col-prev .s-opts { gap: .4vw; }
+.s-col-prev .s-opt { padding: .5em .6em; }
+
 /* ===== High contrast (Settings): white and yellow on black, black on yellow for the focus ===== */
 html.hc { --acc: #ffd800; --acc2: #ffd800; --acc3: #ffd800; --acc-rgb: 255,216,0; }
 html.hc body { color: #fff; }
@@ -760,7 +767,7 @@ html.hc .ovbtn:not(.focus) { background: #000 !important; border-color: #fff !im
 /* chosen, without the focus: white */
 html.hc .l-head .tab.active:not(.focus), html.hc .s-opt.on:not(.focus), html.hc .g-chip.on:not(.focus), html.hc .tag.next, html.hc .tag.cu { background: #fff; color: #000 !important; }
 /* the focus: yellow */
-html.hc .tag:not(.next):not(.cu), html.hc .l-head .tab.focus, html.hc #topbar .hbtn.focus, html.hc #topbar #l-profile.focus, html.hc .s-opt.focus, html.hc .s-back.focus, html.hc .s-back.focused,
+html.hc .tag:not(.next):not(.cu), html.hc .l-head .tab.focus, html.hc #topbar .hbtn.focus, html.hc #topbar #l-profile.focus, html.hc .s-opt.on.focus, html.hc .s-back.focus, html.hc .s-back.focused,
 html.hc .g-chip.focus, html.hc #g-choose .gc-btn.focus, html.hc #upd .ud-btn.focus, html.hc #s-upd-btn.focus, html.hc #pp-logout.focus, html.hc .card button:not(.secondary),
 html.hc .ovbtn.focus, html.hc .trk-item.focus, html.hc #cat-dd .dd-item.focus, html.hc .cs-row.focus, html.hc .row.sel:not(.heartfocus):not(.detailfocus), html.hc .g-cell.on, html.hc .g-badge,
 html.hc #ov.nb-a.f-prev .nb-prev, html.hc #ov.nb-a.f-next .nb-next, html.hc #l-gear .badge { background: #ffd800 !important; color: #000 !important; }
@@ -768,6 +775,7 @@ html.hc .s-opt.focus, html.hc #s-full.focus, html.hc #topbar .hbtn.focus, html.h
   box-shadow: 0 0 0 .2vw #000, 0 0 0 .45vw #ffd800 !important; }
 html.hc .cs-row.focus .cs-name, html.hc .trk-item.focus .chk, html.hc #ov.nb-a.f-prev .nb-prev .nb-dir, html.hc #ov.nb-a.f-next .nb-next .nb-dir,
 html.hc .row.sel:not(.heartfocus):not(.detailfocus) .heart { color: #000 !important; }
+html.hc .s-opt.focus:not(.on) { background: #000 !important; color: #ffd800 !important; }
 /* channel list */
 html.hc .row .nm, html.hc #d-name { font-weight: 800; }
 html.hc .row .bar { background: #555; height: .4vw; }
@@ -827,13 +835,15 @@ html.big .cs-row img { width: 4vw; height: 4vw; }
 html.big .s-card { justify-content: flex-start; }
 html.big .s-cols { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; padding: 0 .6vw .8vw; margin: 0 -.6vw; }
 html.big .s-col { display: contents; }
-html.big .s-look { order: -1; }
+html.big .s-col-prev .s-opts { gap: .6vw; }
+html.big .s-col-prev .s-opt { padding: .5em .8em; }
+html.big .s-last { order: 1; }
 html.big .s-cols > *, html.big .s-col > * { flex: none; }
 html.big .s-preview { display: none; }
 html.big #s-qnote { max-width: none; }
-html.big #s-upd { order: 1; margin-top: 1.6vw; }
+html.big #s-upd { order: 2; margin-top: 1.6vw; }
 html.big .s-label, html.big .s-col > .s-label:first-child { margin: 1.3vw 0 .7vw; }
-html.big .s-cols > .s-col-prev > .s-label:nth-child(2) { margin-top: .4vw; }
+html.big .s-cols > .s-col:first-child > .s-label:first-child { margin-top: .4vw; }
 html.big .s-hint { margin-top: .6vw; }
 /* sign-in, PIN, profiles, windows */
 html.big #login { gap: 1.4vw; }

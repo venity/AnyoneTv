@@ -15,7 +15,6 @@ var URL = require('url').URL;
 var SHELL = 1;
 var RELEASES = 'https://github.com/venity/AnyoneTv/releases/latest/download/';
 var NOTES = 'https://api.github.com/repos/venity/AnyoneTv/releases/tags/';
-var CHECK_MS = 24 * 3600 * 1000;
 var MAX_BYTES = 20 * 1024 * 1024;
 var MAX_TRIES = 2;            // starts without a sign of life before going back to the version before
 var TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8',
@@ -66,7 +65,6 @@ function makeDirs(dir) {
 module.exports = function createUpdater(o) {
   var get = o.fetch || function (name) { return o.source ? download(o.source + name, 0, true) : download(RELEASES + name, 5); };
   var STATE = path.join(o.dir, 'state.json');
-  var CHECK = path.join(o.dir, 'release.json');
   var state = { active: '', prev: '', tries: 0, ok: false };
   try { Object.assign(state, JSON.parse(fs.readFileSync(STATE, 'utf8'))); } catch (e) {}
   var release = null, busy = null;
@@ -110,19 +108,13 @@ module.exports = function createUpdater(o) {
     if (!/^\d+\.\d+\.\d+$/.test(j.version) || !/^[\w.-]+$/.test(j.file) || !/^[0-9a-f]{64}$/.test(j.sha256) || !(j.shell > 0)) throw new Error('Invalid update.json');
     return { version: j.version, file: j.file, sha256: j.sha256, shell: j.shell };
   }
-  /** Newest release. GitHub is asked once a day; the answer is kept in a file, because the service stops with the app. */
+  /** Newest release. GitHub is asked at every start of the app (and hourly while it stays open); the notes use the last answer. */
   function latest(fresh) {
-    if (!release) { try { release = JSON.parse(fs.readFileSync(CHECK, 'utf8')); } catch (e) {} }
-    var age = release && release.info ? Date.now() - release.at : -1;
-    if (!fresh && !o.source && age >= 0 && age < CHECK_MS) return Promise.resolve(release.info);
-    return get('update.json').then(function (buf) {
-      release = { at: Date.now(), info: readRelease(buf) };
-      try { makeDirs(o.dir); fs.writeFileSync(CHECK, JSON.stringify(release)); } catch (e) {}
-      return release.info;
-    });
+    if (!fresh && release) return Promise.resolve(release);
+    return get('update.json').then(function (buf) { return (release = readRelease(buf)); });
   }
   function check(running) {
-    return latest(false).then(function (r) { return { version: r.version, current: running, needIpk: r.shell > SHELL }; });
+    return latest(true).then(function (r) { return { version: r.version, current: running, needIpk: r.shell > SHELL }; });
   }
 
   /** The release's description on GitHub (Markdown), as written there. */

@@ -2564,7 +2564,7 @@ function startApp() {
       setInterval(function () { if (mode === 'browse' || mode === 'player' || mode === 'guide') loadEpg(); }, 5 * 60 * 1000);
       setInterval(function () { if (mode === 'browse') tickList(); }, 60 * 1000);
       checkUpdate();
-      setInterval(checkUpdate, 3600 * 1000);   // the service asks GitHub only once a day
+      setInterval(checkUpdate, 3600 * 1000);   // an app left open also hears about a new version
     }
   }).catch(function (e) {
     if (e.needLogin) return;
